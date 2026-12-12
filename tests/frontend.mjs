@@ -34,7 +34,7 @@ flows.error = ['Sign in', {...flows.password[1],response_errors:errors}]
 const user = {pk:1,uid:'user-1',username:'alex',name:'Alex Morgan',email:identity.pending_user,
   avatar:'/avatar.svg', is_active:true, is_superuser:false,groups:[],roles:[],settings:{},attributes:{},type:'internal',system_permissions:[]}
 const apps = ['Calendar','Documents','Projects','Mail','Photos','Reports'].map((name,i)=>({
-  pk:'app'+i, name, slug:name.toLowerCase(), launch_url:'/app/'+i, meta_description:name,
+  pk:'app'+i, name, slug:name.toLowerCase(), launch_url:'/app/'+i, meta_description:['Meetings and events','Shared files','Tasks and milestones','Team inbox','Image library','Analytics'][i],
   group:i<4?'Workspace':'Collections', policy_engine_mode:'any', meta_icon:'/icons/'+i+'.svg',
   meta_icon_url:'/icons/'+i+'.svg', backchannel_providers_obj:[], provider:1, open_in_new_tab:false
 }))

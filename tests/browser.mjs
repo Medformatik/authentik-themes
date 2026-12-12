@@ -44,7 +44,9 @@ async function capture(page, name) {
 async function verify(page, screen, options) {
   const first = s=>page.locator(s).first()
   const flow = flows[screen]
-  const target = flow ? flow[1].component : screen==='library'?'[part="card"]':'ak-user-stage-prompt'
+  const listMode = page.viewportSize().width<=768
+  const appItem = listMode ? '[part="row"]' : '[part="card"]'
+  const target = flow ? flow[1].component : screen==='library'?appItem:'ak-user-stage-prompt'
   await first(target).waitFor({state:'visible', timeout:9000})
   await page.evaluate(()=>document.fonts.ready)
   await page.waitForLoadState('networkidle',{timeout:6000})
@@ -120,18 +122,27 @@ async function verify(page, screen, options) {
       assert.ok(parseFloat(await style(focus,'outline-width'))>=2)
     }
   } else if(screen==='library'){
-    const cards = page.locator('[part="card"]')
+    const cards = page.locator(appItem)
     assert.equal(await cards.count(),6)
-    assert.equal(await style(cards.first(),'border-radius'),'12px')
+    assert.equal(await style(cards.first(),'border-top-left-radius'), listMode ? '16px':'12px')
     const search=first('input[name=application-search]')
     assert.ok((await search.boundingBox()).height>=52)
     await capture(page,options.shot)
+    if(!listMode){
+      const toggle=first('.library-view-toggle')
+      await toggle.focus()
+      await page.keyboard.press('Space')
+      await first('[part="row"]').waitFor({timeout:4000})
+      await toggle.click()
+      await cards.first().waitFor({timeout:4000})
+    }
     await search.fill('Calendar')
-    await cards.nth(1).waitFor({state:'hidden',timeout:3000})
+    await cards.nth(1).waitFor({state:'detached',timeout:5000})
     assert.equal(await cards.count(),1)
   } else {
-    assert.equal(await style(first('.pf-c-card'),'border-radius'),'12px')
+    assert.equal(await style(first('ak-user-settings-flow-executor .pf-c-card'),'border-top-left-radius'),'12px')
     await capture(page,options.shot)
+    if(width<=768)assert.ok((await first("ak-user-settings-flow-executor input.pf-c-form-control").boundingBox()).width > width*.6,"profile field too narrow")
     const tab=page.getByRole('tab',{name:'Credentials'})
     await tab.click({timeout:3000})
     await page.getByText('MFA Devices',{exact:true}).first().waitFor({timeout:3000})
