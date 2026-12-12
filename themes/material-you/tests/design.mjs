@@ -1,6 +1,7 @@
 export const design = {
   theme: 'material-you',
   prefix: '--m3-',
+  bundledFont: 'AKMaterialRoboto',
   sheet: '28px',
   row: '16px',
   tile: '12px',

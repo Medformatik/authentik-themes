@@ -86,7 +86,9 @@ export async function runBrowser(design) {
       assert.equal(await style(main, 'border-top-left-radius'), design.sheet)
       if (options.custom) {
         assert.equal(await style(main, prefix + 'primary'), scheme('#006a60', true).primary)
-        assert.match(await style(main, 'font-family'), /system-ui/)
+        const font = await style(main, 'font-family')
+        assert.match(font, /system-ui/)
+        if (design.bundledFont) assert.ok(!font.includes(design.bundledFont))
         assert.match(
           await page.evaluate(() => getComputedStyle(document.body, '::before').backgroundImage),
           /flow_background\.jpg/,

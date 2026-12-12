@@ -1,0 +1,12 @@
+{
+  "id": "liquid-glass",
+  "name": "Liquid Glass",
+  "version": "1.0.0",
+  "authentik": "2026.11.0",
+  "presets": {
+    "liquid-glass.css": ["flow", "user"],
+    "liquid-glass-all.css": ["flow", "user", "admin"],
+    "liquid-glass-admin.css": ["admin"]
+  },
+  "builder": "liquid-glass-builder.html"
+}

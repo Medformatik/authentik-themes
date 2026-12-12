@@ -10,6 +10,7 @@ const { values } = parseArgs({
     list: { type: 'boolean' },
     check: { type: 'boolean' },
     seed: { type: 'string' },
+    tint: { type: 'string' },
     out: { type: 'string' },
     'system-font': { type: 'boolean' },
     'keep-background': { type: 'boolean' },
@@ -63,6 +64,11 @@ if (list) {
     backdrop: !custom['keep-background'],
   }
   const { generator, assets } = await loadTheme(theme.id)
+  if (custom.tint !== undefined) {
+    if (generator.defaultTint === undefined) throw new Error(theme.name + ' does not support --tint')
+    if (!/^\d+$/.test(custom.tint)) throw new Error('Use an integer percentage for --tint')
+    options.tint = Number(custom.tint)
+  }
   output(path, generator.createTheme(options, assets))
 } else {
   for (const theme of selected) {
