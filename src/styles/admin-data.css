@@ -116,8 +116,8 @@ ak-paginator::part(page-select-control) {
 .pf-c-table tbody td a[href] small { font-weight: 400; }
 .pf-c-table tbody tr:not(.pf-c-table__expandable-row):hover { background-color: var(--m3-hover); }
 .pf-c-table tbody tr[aria-selected="true"], .pf-c-table tbody tr:has(.pf-c-table__check input:checked) {
-  background: var(--m3-secondary-container);
-  color: var(--m3-on-secondary-container);
+  background: var(--m3-selection-surface);
+  color: var(--m3-selection-ink);
 }
 .pf-c-table .pf-c-table__expandable-row { background-color: var(--m3-surface-container-low); }
 .pf-c-table .pf-c-button.pf-m-plain, .pf-c-table .pf-c-button.pf-m-control {
@@ -195,5 +195,8 @@ ak-paginator::part(page-select-control) {
 }
 @media (prefers-contrast: more), (forced-colors: active) {
   .pf-c-card, .pf-c-label, .pf-c-search-input .pf-c-form-control:not([hidden]) { outline: 1px solid currentColor; outline-offset: -1px; }
-  .pf-c-table tbody tr[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .pf-c-table tbody tr[aria-selected="true"], .pf-c-table tbody tr:has(.pf-c-table__check input:checked) {
+    outline: 2px solid var(--m3-primary);
+    outline-offset: -2px;
+  }
 }

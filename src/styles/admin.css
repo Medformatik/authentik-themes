@@ -2,6 +2,8 @@
 body:has(ak-interface-admin) {
   --m3-canvas: var(--m3-surface);
   --m3-rail: var(--m3-surface-container-low);
+  --m3-selection-surface: var(--m3-secondary-container);
+  --m3-selection-ink: var(--m3-on-secondary-container);
   --m3-line: color-mix(in srgb, var(--m3-outline-variant) 58%, transparent);
   --m3-success: light-dark(#17683f, #91dcae);
   --m3-success-panel: light-dark(#d5f4e1, #133928);
@@ -144,7 +146,7 @@ a[href]:not(.pf-c-button,[part]):hover { text-decoration: underline; }
   color: var(--m3-on-surface);
   border-color: var(--m3-line);
 }
-.pf-c-notification-drawer__list-item.pf-m-unread { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
+.pf-c-notification-drawer__list-item.pf-m-unread { background: var(--m3-selection-surface); color: var(--m3-selection-ink); }
 .pf-c-drawer__panel .pf-c-drawer__body { background: var(--m3-panel); }
 @media (max-width: 767px) {
   :host(ak-page-navbar) .main-content .page-title { font-size: 1.25rem; }
@@ -155,5 +157,13 @@ a[href]:not(.pf-c-button,[part]):hover { text-decoration: underline; }
   :host(ak-sidebar) [part~="row"][data-depth] { min-block-size: 3rem; }
 }
 @media (prefers-contrast: more), (forced-colors: active) {
+  /* The high-contrast container reverses polarity. Rich selections also contain
+     links, icons and secondary text that need an ordinary surface behind them. */
+  body:has(ak-interface-admin) {
+    --m3-selection-surface: var(--m3-surface-container-high);
+    --m3-selection-ink: var(--m3-on-surface);
+  }
+  .pf-c-notification-drawer__list-item.pf-m-unread { border-inline-start: 3px solid var(--m3-primary); }
+  :host(ak-sidebar) [part~="current"] [part~="rail"]::after { background: var(--m3-on-secondary-container); }
   :host(ak-sidebar) [part~="current"] { outline: 2px solid currentColor; outline-offset: -2px; }
 }

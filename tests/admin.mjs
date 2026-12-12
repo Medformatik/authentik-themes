@@ -36,6 +36,31 @@ const cases = [
 ]
 const style = (loc, key) =>
   loc.evaluate((el, k) => getComputedStyle(el).getPropertyValue(k).trim(), key)
+// Validate the colors actually paired across nested controls and their enclosing surface.
+async function checkContrast(surface, foreground, prop = 'background-color') {
+  await surface.evaluate(async (el) => {
+    // Measure the settled state after a palette change, including upstream transitions.
+    await Promise.allSettled(
+      el
+        .getAnimations()
+        .filter((a) => a instanceof CSSTransition)
+        .map((a) => a.finished),
+    )
+  })
+  const luminance = (rgb) => {
+    assert.match(rgb, /^rgb\(/, 'expected opaque computed color')
+    const [r, g, b] = rgb
+      .match(/\d+/g)
+      .map((s) => Number(s) / 255)
+      .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+  const bg = await style(surface, prop)
+  const fg = await style(foreground, 'color')
+  const [a, b] = [bg, fg].map(luminance)
+  const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+  assert.ok(ratio >= 4.5, 'low contrast ' + fg + ' on ' + bg + ' ratio ' + ratio)
+}
 for (const name of selected)
   assert.ok(
     cases.some(([id]) => id === name),
@@ -139,6 +164,13 @@ try {
         }
         await box.check()
         assert.ok(await by('button', 'Delete').isEnabled())
+        await page.mouse.move(0, 0)
+        const selectedRow = first('ak-user-list tbody tr:has(.pf-c-table__check input:checked)')
+        await page.emulateMedia({ contrast: 'more' })
+        await checkContrast(selectedRow, selectedRow.locator('a').first())
+        await checkContrast(selectedRow, selectedRow.locator('td').first())
+        await checkContrast(selectedRow, selectedRow.locator('.ak-c-table__actions button').first())
+        await page.emulateMedia({ contrast: 'no-preference' })
         await click('Delete')
         const cancel = by('button', 'Cancel')
         await cancel.waitFor()
@@ -171,6 +203,11 @@ try {
           await by('textbox', 'Username').fill('example')
           await by('button', 'Create').waitFor()
           await click('Back')
+          const chosen = first('ak-wizard .pf-c-radio:has(:checked)')
+          await chosen.waitFor()
+          await page.emulateMedia({ contrast: 'more' })
+          await checkContrast(chosen, chosen.locator('.pf-c-radio__label'))
+          await checkContrast(chosen, chosen.locator('.pf-c-radio__description'))
         } else {
           assert.ok((await page.locator('ak-wizard [role=option]').count()) >= 2)
           const option = by('option', 'OAuth2/OpenID Provider')
@@ -260,6 +297,12 @@ try {
           )
         })
         assert.equal(fill, expected)
+        await page.emulateMedia({ contrast: 'more' })
+        await checkContrast(
+          first('ak-flow-diagram g.node[data-ak-node] .label-container path'),
+          tools.first(),
+          'fill',
+        )
       }
       assert.deepEqual(problems, [])
       console.log('PASS admin', name)

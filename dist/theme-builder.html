@@ -1520,6 +1520,8 @@ ak-library::part(card):hover, .pf-c-card.pf-m-hoverable[part="card"]:hover, .app
 body:has(ak-interface-admin) {
   --m3-canvas: var(--m3-surface);
   --m3-rail: var(--m3-surface-container-low);
+  --m3-selection-surface: var(--m3-secondary-container);
+  --m3-selection-ink: var(--m3-on-secondary-container);
   --m3-line: color-mix(in srgb, var(--m3-outline-variant) 58%, transparent);
   --m3-success: light-dark(#17683f, #91dcae);
   --m3-success-panel: light-dark(#d5f4e1, #133928);
@@ -1662,7 +1664,7 @@ a[href]:not(.pf-c-button,[part]):hover { text-decoration: underline; }
   color: var(--m3-on-surface);
   border-color: var(--m3-line);
 }
-.pf-c-notification-drawer__list-item.pf-m-unread { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
+.pf-c-notification-drawer__list-item.pf-m-unread { background: var(--m3-selection-surface); color: var(--m3-selection-ink); }
 .pf-c-drawer__panel .pf-c-drawer__body { background: var(--m3-panel); }
 @media (max-width: 767px) {
   :host(ak-page-navbar) .main-content .page-title { font-size: 1.25rem; }
@@ -1673,6 +1675,14 @@ a[href]:not(.pf-c-button,[part]):hover { text-decoration: underline; }
   :host(ak-sidebar) [part~="row"][data-depth] { min-block-size: 3rem; }
 }
 @media (prefers-contrast: more), (forced-colors: active) {
+  /* The high-contrast container reverses polarity. Rich selections also contain
+     links, icons and secondary text that need an ordinary surface behind them. */
+  body:has(ak-interface-admin) {
+    --m3-selection-surface: var(--m3-surface-container-high);
+    --m3-selection-ink: var(--m3-on-surface);
+  }
+  .pf-c-notification-drawer__list-item.pf-m-unread { border-inline-start: 3px solid var(--m3-primary); }
+  :host(ak-sidebar) [part~="current"] [part~="rail"]::after { background: var(--m3-on-secondary-container); }
   :host(ak-sidebar) [part~="current"] { outline: 2px solid currentColor; outline-offset: -2px; }
 }`,"admin-controls":`/* Compact actions. Preserve the upstream display property, visibility and busy state. */
 .pf-c-button {
@@ -1924,8 +1934,8 @@ ak-paginator::part(page-select-control) {
 .pf-c-table tbody td a[href] small { font-weight: 400; }
 .pf-c-table tbody tr:not(.pf-c-table__expandable-row):hover { background-color: var(--m3-hover); }
 .pf-c-table tbody tr[aria-selected="true"], .pf-c-table tbody tr:has(.pf-c-table__check input:checked) {
-  background: var(--m3-secondary-container);
-  color: var(--m3-on-secondary-container);
+  background: var(--m3-selection-surface);
+  color: var(--m3-selection-ink);
 }
 .pf-c-table .pf-c-table__expandable-row { background-color: var(--m3-surface-container-low); }
 .pf-c-table .pf-c-button.pf-m-plain, .pf-c-table .pf-c-button.pf-m-control {
@@ -2003,7 +2013,10 @@ ak-paginator::part(page-select-control) {
 }
 @media (prefers-contrast: more), (forced-colors: active) {
   .pf-c-card, .pf-c-label, .pf-c-search-input .pf-c-form-control:not([hidden]) { outline: 1px solid currentColor; outline-offset: -1px; }
-  .pf-c-table tbody tr[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .pf-c-table tbody tr[aria-selected="true"], .pf-c-table tbody tr:has(.pf-c-table__check input:checked) {
+    outline: 2px solid var(--m3-primary);
+    outline-offset: -2px;
+  }
 }`,"admin-workflows":`/* Tabs remain scrollable and keep the original focus and route logic. */
 .pf-c-tabs {
   background: var(--m3-canvas);
@@ -2113,7 +2126,7 @@ dialog.ak-c-dialog::backdrop { background: rgb(0 0 0 / 40%); backdrop-filter: no
 :host(ak-wizard-page-type-create) .pf-c-card:is([aria-selected="true"],.pf-m-selected-raised) {
   border-color: var(--m3-primary);
   box-shadow: inset 0 0 0 1px var(--m3-primary);
-  background: var(--m3-secondary-container);
+  background: var(--m3-selection-surface);
 }
 :host(ak-wizard-page-type-create) .pf-c-radio__label { color: var(--m3-on-surface); font: var(--m3-title); }
 :host(ak-wizard-page-type-create) .pf-c-radio__description { color: var(--m3-on-surface-variant); }
@@ -2267,6 +2280,15 @@ dialog.ak-c-dialog:has([data-is="command-palette-modal"]) {
   border-radius: 14px;
 }
 :host(ak-command-palette-modal) [part="command-item-prefix"] { color: var(--m3-link); }
+@media (prefers-contrast: more) {
+  :host(ak-flow-diagram) .ak-diagram-toolbar .pf-c-button.pf-m-plain {
+    color: var(--node-fg);
+    outline-color: var(--node-fg) !important;
+  }
+  :host(ak-command-palette-modal) .command-item.selected [part="command-item-prefix"] {
+    color: var(--m3-on-secondary-container);
+  }
+}
 label.pf-c-radio {
   --pf-c-radio--checked--BorderColor: var(--m3-primary);
   --pf-c-radio--checked--Hover--BorderColor: var(--m3-link);
