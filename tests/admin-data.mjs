@@ -1,17 +1,11 @@
+import { moment, people } from './showcase.mjs'
 import { version } from './release.mjs'
 
 // Synthetic responses for the pinned admin entrypoint. No live service or credentials.
-export function admin(url, { list, brand, user, apps }) {
+export function admin(url, { list, brand, user, apps, showcase }) {
   const p = url.pathname.replace('/api/v3/', '')
-  const users = [
-    'Alex Morgan',
-    'Jules Lee',
-    'Robin Kim',
-    'Sofia Costa',
-    'Mika Schmidt',
-    'Lena Nguyen',
-    'Owen Patel',
-  ].map((name, i) => ({
+  const now = showcase ? +moment : Date.now()
+  const users = people.map((name, i) => ({
     ...user,
     pk: i + 1,
     name,
@@ -24,7 +18,11 @@ export function admin(url, { list, brand, user, apps }) {
     groups_obj: [],
     roles_obj: [],
     date_joined: '2026-02-01T10:00:00Z',
-    last_login: null,
+    ...(showcase ? { avatar: '/avatar' + i + '.svg' } : {}),
+    last_login:
+      showcase && i !== 3
+        ? new Date(now - [240, 1080, 3300, 0, 12720, 19500, 99600][i] * 1000).toISOString()
+        : null,
   }))
   if (p === 'core/users/')
     return list(
@@ -46,16 +44,17 @@ export function admin(url, { list, brand, user, apps }) {
   if (p === 'admin/system/')
     return {
       http_is_secure: true,
-      server_time: new Date().toISOString(),
+      server_time: new Date(now).toISOString(),
       embedded_outpost_disabled: true,
       runtime: { authentik_version: version },
     }
-  if (p === 'tasks/workers/') return [{ worker_id: 'worker', version: version, version_matching: true }]
+  if (p === 'tasks/workers/')
+    return [{ worker_id: 'worker', version: version, version_matching: true }]
   if (p === 'events/events/volume/')
     return Array.from({ length: 42 }, (_, i) =>
       ['login', 'authorize_application'].map((action, j) => ({
         action,
-        time: new Date(Date.now() - (42 - i) * 8 * 3600000).toISOString(),
+        time: new Date(now - (42 - i) * 8 * 3600000).toISOString(),
         count: 16 + ((i * 7 + j * 11) % 23) + j * 13,
       })),
     ).flat()
@@ -67,11 +66,16 @@ export function admin(url, { list, brand, user, apps }) {
         user: users[i],
         context: {},
         app: 'authentik.core',
-        created: new Date(Date.now() - 60000 * (15 + i * 29)).toISOString(),
+        created: new Date(now - 60000 * (15 + i * 29)).toISOString(),
         client_ip: '192.0.2.' + (4 + i),
       })),
     )
-  if (p === 'events/events/top_per_user/') return list([])
+  if (p === 'events/events/top_per_user/')
+    return showcase
+      ? apps
+          .slice(0, 5)
+          .map((application, i) => ({ application, counted_events: [298, 243, 187, 115, 98][i] }))
+      : list([])
   if (p === 'rbac/roles/') {
     const roles = ['Support', 'Application managers', 'Auditors', 'Maintainers'].map((name, i) => ({
       name,
@@ -80,7 +84,8 @@ export function admin(url, { list, brand, user, apps }) {
       assigned_to_users: [],
     }))
     const search = url.searchParams.get('search')
-    if (search) return list(roles.filter((r) => r.name.toLowerCase().includes(search.toLowerCase())))
+    if (search)
+      return list(roles.filter((r) => r.name.toLowerCase().includes(search.toLowerCase())))
     const second = url.searchParams.get('page') === '2'
     return {
       results: second ? roles.slice(3) : roles.slice(0, 3),
