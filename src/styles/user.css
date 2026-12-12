@@ -145,6 +145,8 @@ ak-library::part(card):hover, .pf-c-card.pf-m-hoverable[part="card"]:hover, .app
   transition: background-color var(--m3-ease);
 }
 .pf-c-tabs.pf-m-vertical .pf-c-tabs__item .pf-c-tabs__link {
+  display: flex;
+  align-items: center;
   border-radius: 9999px;
   padding: .875rem 1.25rem;
   min-block-size: 3rem;

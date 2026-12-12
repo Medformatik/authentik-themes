@@ -18,7 +18,7 @@ const cases = [
   ['enrollment',{width:360,height:610}], ['recovery',{width:740,height:360}],
   ['consent',{dark:true}], ['deny',{}], ['login',{layout:'sidebar_left',width:1280}],
   ['library',{shot:'library'}], ['library',{dark:true,width:360,height:740}],
-  ['settings',{dark:true,shot:'settings-dark'}], ['settings',{width:360,height:720}],
+  ['settings',{dark:true,shot:'settings-dark'}], ['settings',{width:320,height:740,dark:true,shot:'settings-mobile'}],
   ['login',{motion:'reduce',width:320,height:520}]
 ]
 
@@ -143,6 +143,14 @@ async function verify(page, screen, options) {
     assert.equal(await style(first('ak-user-settings-flow-executor .pf-c-card'),'border-top-left-radius'),'12px')
     await capture(page,options.shot)
     if(width<=768)assert.ok((await first("ak-user-settings-flow-executor input.pf-c-form-control").boundingBox()).width > width*.6,"profile field too narrow")
+    const offsets = await page.locator('.pf-c-tabs__link:visible').evaluateAll(tabs => tabs.map(tab => {
+      const box = tab.getBoundingClientRect()
+      const text = document.createRange()
+      text.selectNodeContents(tab.querySelector('.pf-c-tabs__item-text'))
+      const ink = text.getBoundingClientRect()
+      return (ink.top + ink.bottom - box.top - box.bottom) / 2
+    }))
+    assert.ok(offsets.length >= 2 && offsets.every(d => Math.abs(d) <= 1.5), 'off-center tabs '+offsets)
     const tab=page.getByRole('tab',{name:'Credentials'})
     await tab.click({timeout:3000})
     await page.getByText('MFA Devices',{exact:true}).first().waitFor({timeout:3000})
