@@ -18,8 +18,11 @@
     "test:glass:browser": "node themes/liquid-glass/tests/browser.mjs",
     "test:glass:admin": "node themes/liquid-glass/tests/admin.mjs",
     "test:glass": "npm run test:glass:browser && npm run test:glass:admin",
-    "verify": "npm run check && npm run test:builder && npm run test:browser && npm run test:browser -- --stock && npm run test:admin && npm run test:glass",
-    "site": "node scripts/site.mjs"
+    "verify": "npm run check && npm run test:builder && npm run test:preview && npm run test:browser && npm run test:browser -- --stock && npm run test:admin && npm run test:glass",
+    "site": "node scripts/site.mjs",
+    "capture:preview": "node scripts/preview.mjs",
+    "capture:gallery": "node scripts/gallery.mjs",
+    "test:preview": "npm run site && node tests/preview.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/roboto": "5.3.1",

@@ -1,5 +1,12 @@
 export const interfaces = ['flow', 'user', 'admin']
-export const screens = { flow: 'flow', apps: 'user', settings: 'user', admin: 'admin' }
+export const screens = {
+  flow: 'flow',
+  password: 'flow',
+  mfa: 'flow',
+  apps: 'user',
+  settings: 'user',
+  admin: 'admin',
+}
 export const site = 'https://medformatik.github.io/authentik-themes/'
 export const validColor = (value) => /^#[0-9a-f]{6}$/i.test(value)
 

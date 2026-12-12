@@ -12,7 +12,7 @@ A self-contained Brand theme for **authentik 2026.11.0**. Choose one stylesheet 
 
 [Online configurator](https://medformatik.github.io/authentik-themes/#theme=material-you) · [Offline configurator](../../dist/theme-builder.html) · [Screenshots](https://medformatik.github.io/authentik-themes/#theme=material-you&page=gallery) · [User theme research](../../docs/superpowers/specs/2026-12-12-material-you-design.md) · [Admin research](../../docs/superpowers/specs/2026-12-12-admin-design.md) · [User theme plan](../../docs/superpowers/plans/2026-12-12-material-you.md) · [Admin plan](../../docs/superpowers/plans/2026-12-12-admin.md)
 
-![Admin directory rendered with the release frontend](screenshots/admin-users.png)
+![Admin directory rendered with the release frontend](screenshots/admin-users.webp)
 
 ## Install or roll back
 
@@ -32,7 +32,7 @@ Use the [configurator](https://medformatik.github.io/authentik-themes/#theme=mat
 The starting color defaults to `#6750A4`. Google's [Material Color Utilities](https://github.com/material-foundation/material-color-utilities) generates Tonal Spot colors for the classic Material 3 system. A seed influences many roles and can differ visibly from the resulting button color. The installed CSS follows authentik's mode. Colors are generated per Brand, with no wallpaper access or per-user color service.
 
 * **Embed Roboto** includes a Latin variable font with its license. Other scripts fall back to local fonts. Turn it off for a smaller file or where data fonts are blocked. The fallback stack uses locally installed Roboto or the system font.
-* **Tonal background** applies to flows only. It draws the curves in CSS. Turn it off to retain authentik's flow artwork and its responsive visibility rules. The builder shows a plain surface in this mode. Its sample icon and text are illustrative.
+* **Tonal background** applies to flows only. It draws the curves in CSS. Turn it off to retain authentik's flow artwork and its responsive visibility rules. The builder shows a plain surface in this mode. The preview uses the authentik logo and example accounts.
 
 ## Administration
 
@@ -42,22 +42,24 @@ The login chart has a light plot area in both modes because its canvas draws fix
 
 ## Before and after
 
-[Browse the gallery](https://medformatik.github.io/authentik-themes/#theme=material-you&page=gallery). These are Playwright captures of the released authentik frontend, with the same example identities and challenges on each side. Times and chart labels can vary between captures.
+[Browse the gallery](https://medformatik.github.io/authentik-themes/#theme=material-you&page=gallery). These are Playwright captures of the released authentik frontend, with the same example identities and challenges on each side. Each pair uses the same viewport and sample time.
 
 | View | Original | Material You |
 | --- | --- | --- |
-| Sign in | [Light](../../docs/stock/2026.11.0/login.png) | [Light](screenshots/login.png) |
-| Password | [Dark](../../docs/stock/2026.11.0/password-dark.png) | [Dark](screenshots/password-dark.png) |
-| Incorrect password | [Mobile](../../docs/stock/2026.11.0/error-mobile.png) | [Mobile](screenshots/error-mobile.png) |
-| MFA choices | [Mobile](../../docs/stock/2026.11.0/mfa.png) | [Mobile](screenshots/mfa.png) |
-| Application library | [Desktop](../../docs/stock/2026.11.0/library.png) | [Desktop](screenshots/library.png) |
-| Personal settings | [Desktop](../../docs/stock/2026.11.0/settings-dark.png) | [Desktop](screenshots/settings-dark.png) |
-| Personal settings | [320 px](../../docs/stock/2026.11.0/settings-mobile.png) | [320 px](screenshots/settings-mobile.png) |
-| Admin directory | [Desktop](../../docs/stock/2026.11.0/admin-users.png) | [Desktop](screenshots/admin-users.png) |
-| Admin directory | [390 px](../../docs/stock/2026.11.0/admin-mobile.png) | [390 px](screenshots/admin-mobile.png) |
-| Admin dashboard | [Dark](../../docs/stock/2026.11.0/admin-dashboard.png) | [Dark](screenshots/admin-dashboard.png) |
-| New user wizard | [Dark](../../docs/stock/2026.11.0/admin-wizard.png) | [Dark](screenshots/admin-wizard.png) |
-| Flow diagram | [Light](../../docs/stock/2026.11.0/admin-diagram.png) | [Light](screenshots/admin-diagram.png) |
+| Sign in | [Light](../../docs/stock/2026.11.0/login.webp) | [Light](screenshots/login.webp) |
+| Sign in | [Mobile](../../docs/stock/2026.11.0/login-mobile.webp) | [Mobile](screenshots/login-mobile.webp) |
+| Password | [Dark](../../docs/stock/2026.11.0/password-dark.webp) | [Dark](screenshots/password-dark.webp) |
+| Incorrect password | [Mobile](../../docs/stock/2026.11.0/error-mobile.webp) | [Mobile](screenshots/error-mobile.webp) |
+| MFA choices | [Mobile](../../docs/stock/2026.11.0/mfa.webp) | [Mobile](screenshots/mfa.webp) |
+| Application library | [Desktop](../../docs/stock/2026.11.0/library.webp) | [Desktop](screenshots/library.webp) |
+| Application library | [Mobile](../../docs/stock/2026.11.0/library-mobile.webp) | [Mobile](screenshots/library-mobile.webp) |
+| Personal settings | [Desktop](../../docs/stock/2026.11.0/settings-dark.webp) | [Desktop](screenshots/settings-dark.webp) |
+| Personal settings | [390 px](../../docs/stock/2026.11.0/settings-mobile.webp) | [390 px](screenshots/settings-mobile.webp) |
+| Admin directory | [Desktop](../../docs/stock/2026.11.0/admin-users.webp) | [Desktop](screenshots/admin-users.webp) |
+| Admin directory | [390 px](../../docs/stock/2026.11.0/admin-mobile.webp) | [390 px](screenshots/admin-mobile.webp) |
+| Admin dashboard | [Dark](../../docs/stock/2026.11.0/admin-dashboard.webp) | [Dark](screenshots/admin-dashboard.webp) |
+| New user wizard | [Dark](../../docs/stock/2026.11.0/admin-wizard.webp) | [Dark](screenshots/admin-wizard.webp) |
+| Flow diagram | [Light](../../docs/stock/2026.11.0/admin-diagram.webp) | [Light](screenshots/admin-diagram.webp) |
 
 ## Support and limitations
 
@@ -112,7 +114,7 @@ On first use [the harness](../../tests/assets.mjs) fetches only the pinned publi
 
 * Run a subset with `npm run test:browser -- login password library settings`. Use `npm run test:admin` for all administration checks or `npm run test:admin -- users permissions narrow diagram` for a subset. Prefix with `ENGINE=firefox` or `ENGINE=webkit` if those Playwright engines are installed. Those engines check behavior and layout without comparing pixels.
 * The Chromium flow and user reference images were captured on macOS. A pixel counts as changed if any RGB channel differs by more than 22. More than 1% changed pixels fails the comparison. Look in `.cache/` for the failing image and inspect any font or OS differences.
-* To deliberately replace baselines after reviewing a change, run `npm run test:browser -- --update` and, for an upstream update, `npm run test:browser -- --stock --update`. Admin checks use behavior, geometry and computed styles because live timestamps and canvas charts vary. Use `npm run test:admin -- --update` and `npm run test:admin -- --stock --update` to refresh those gallery images. Inspect the resulting diff. The web layer digest, asset version, fixture markup and selectors must be reviewed together.
+* To deliberately replace baselines after reviewing a change, run `npm run test:browser -- --update` and, for an upstream update, `npm run test:browser -- --stock --update`. Admin checks use behavior, geometry and computed styles because live timestamps and canvas charts vary. Use `npm run test:admin -- --update` and `npm run test:admin -- --stock --update` to refresh the admin reference PNGs. To refresh the separate gallery, follow the [capture instructions](../../CONTRIBUTING.md#refresh-the-preview-and-gallery). Inspect the resulting diff. The web layer digest, asset version, fixture markup and selectors must be reviewed together.
 
 ## Licensing
 

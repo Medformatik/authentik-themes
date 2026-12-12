@@ -30,10 +30,21 @@ const colors = {
 
 export function mount(themes, offline) {
   const file = location.pathname.split('/').pop()
-  let state = initialState(themes, file, location.hash)
+  function defaults(filename, hash) {
+    const state = initialState(themes, filename, hash)
+    // Direct theme and gallery links adapt to the viewport. Shared configurations
+    // include a screen and retain their original device, even on a narrow phone.
+    const params = new URLSearchParams(hash?.slice(1))
+    if (!params.has('screen') && !params.has('device'))
+      state.mobile = matchMedia('(max-width:505px)').matches
+    return state
+  }
+  let state = defaults(file, location.hash)
   const render = preview(get('preview'))
-  const gallery = comparison(themes, (theme) => {
+  const gallery = comparison(themes, (theme, preview) => {
     choose(theme)
+    Object.assign(state, preview)
+    update()
     navigate('configure')
   })
   const publish = bindExport({
@@ -118,16 +129,20 @@ export function mount(themes, offline) {
         : ''
     get('problem').textContent = error
     get('share').disabled = Boolean(error)
-    for (const button of all('[data-screen]')) pressed(button, button.dataset.screen === screen)
+    const flow = screens[screen] === 'flow'
+    get('stages').hidden = !flow
+    for (const button of all('[data-stage]')) pressed(button, button.dataset.stage === screen)
+    for (const button of all('[data-screen]'))
+      pressed(button, button.dataset.screen === (flow ? 'flow' : screen))
     for (const [id, value] of Object.entries({ dark, light: !dark, mobile, desktop: !mobile }))
       pressed(get(id), value)
     const target = screens[screen]
     const included = state[target]
     get('note').textContent = !included
       ? 'Excluded from export'
-      : screen === 'flow' && !state.backdrop
+      : flow && !state.backdrop
         ? 'Brand background omitted'
-        : 'Sample content'
+        : 'authentik ' + theme.authentik
     get('note').classList.toggle('warn', !included)
     reflectURL()
     if (!valid) {
@@ -170,9 +185,9 @@ export function mount(themes, offline) {
       else state.seed = get(key).value
       update()
     }
-  for (const button of all('[data-screen]'))
+  for (const button of all('[data-screen],[data-stage]'))
     button.onclick = () => {
-      state.screen = button.dataset.screen
+      state.screen = button.dataset.stage ?? button.dataset.screen
       update()
     }
   for (const id of ['dark', 'light', 'mobile', 'desktop'])
@@ -182,7 +197,7 @@ export function mount(themes, offline) {
       update()
     }
   get('reset').onclick = () => {
-    state = initialState(themes, state.theme.builder)
+    state = defaults(state.theme.builder)
     sync()
   }
   function expand(value) {
@@ -252,14 +267,14 @@ export function mount(themes, offline) {
         document.title = 'authentik themes · ' + button.textContent
       } else button.removeAttribute('aria-current')
     }
-    if (page === 'gallery') gallery(state.theme)
+    if (page === 'gallery') gallery(state.theme, state)
     if (page === 'install') install(state.theme)
     reflectURL()
     window.scrollTo(0, 0)
   }
   for (const button of all('[data-page]')) button.onclick = () => navigate(button.dataset.page)
   window.onhashchange = () => {
-    state = initialState(themes, file, location.hash)
+    state = defaults(file, location.hash)
     sync()
     navigate(state.page)
   }
