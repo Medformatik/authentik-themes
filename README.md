@@ -28,7 +28,7 @@ The starting color defaults to `#6750A4`. Google's [Material Color Utilities](ht
 
 ## Before and after
 
-These are Playwright captures of the released authentik frontend, with the same example identities and challenges on each side.
+[Browse the gallery](docs/gallery.html). These are Playwright captures of the released authentik frontend, with the same example identities and challenges on each side.
 
 | View | Original | Material You |
 | --- | --- | --- |

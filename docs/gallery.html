@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Material You for authentik · Screenshots</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; color: var(--foreground, CanvasText); font: 14px/1.4 var(--font-sans, system-ui); }
+    main { max-width: 1280px; margin: auto }
+    nav { display:flex; flex-wrap:wrap; gap:4px; padding-block: 4px 12px }
+    button {
+      font:inherit; font-weight:500; cursor:pointer; padding: 8px 14px; border-radius: 999px;
+      border:1px solid var(--border, GrayText); background: transparent; color:inherit;
+    }
+    button:hover { background:var(--secondary, ButtonFace) }
+    button[aria-pressed=true] {
+      background:var(--primary, Highlight); color:var(--primary-foreground, HighlightText);
+      border-color:transparent;
+    }
+    button:focus-visible { outline:2px solid var(--ring, Highlight); outline-offset:2px }
+    section { display: flex; gap: 12px; align-items: flex-start }
+    section[hidden] { display:none }
+    img { display:block; min-width:0; width:100%; height:auto; border-radius:var(--radius, 12px) }
+    .pair img:first-child { width:calc(75% - 6px) }
+    .pair img:last-child { width:calc(25% - 6px) }
+    #password img:first-child { width:calc(72% - 6px) }
+    #password img:last-child { width:calc(28% - 6px) }
+    @media (max-width: 530px) {
+      nav { display:grid; grid-template-columns: 1fr 1fr }
+      section { flex-direction:column; align-items:center }
+      section.pair img:first-child, #password img:first-child { width:100% }
+      section.pair img:last-child, #password img:last-child { width:min(100%, 320px) }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <nav aria-label="Screenshot group">
+      <button aria-pressed="true" aria-controls="login">Sign in &amp; MFA</button>
+      <button aria-pressed="false" aria-controls="password">Password</button>
+      <button aria-pressed="false" aria-controls="apps">App library</button>
+      <button aria-pressed="false" aria-controls="settings">Settings</button>
+    </nav>
+    <section class="pair" id="login">
+      <img src="screens/login.png" alt="Desktop sign-in in light mode">
+      <img src="screens/mfa.png" alt="Mobile verification method picker">
+    </section>
+    <section class="pair" id="password" hidden>
+      <img src="screens/password-dark.png" alt="Desktop password challenge in dark mode">
+      <img src="screens/error-mobile.png" alt="Password validation feedback on a phone">
+    </section>
+    <section id="apps" hidden>
+      <img src="screens/library.png" alt="App library with six apps in two groups">
+    </section>
+    <section class="pair" id="settings" hidden>
+      <img src="screens/settings-dark.png" alt="Desktop profile form with vertical navigation">
+      <img src="screens/settings-mobile.png" alt="320 pixel profile form with centered navigation labels">
+    </section>
+  </main>
+  <script>
+    const buttons = document.querySelectorAll('button')
+    for (const button of buttons) button.addEventListener('click', () => {
+      for (const item of buttons) {
+        item.setAttribute('aria-pressed', String(item === button))
+        document.getElementById(item.getAttribute('aria-controls')).hidden = item !== button
+      }
+    })
+  </script>
+</body>
+</html>
