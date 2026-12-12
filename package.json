@@ -11,7 +11,8 @@
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:builder": "node tests/builder.mjs",
-    "verify": "npm run build && npm test && npm run test:builder && npm run test:browser && npm run test:browser -- --stock"
+    "verify": "npm run build && npm test && npm run test:builder && npm run test:browser && npm run test:browser -- --stock && npm run test:admin",
+    "test:admin": "node tests/admin.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/roboto": "5.3.1",

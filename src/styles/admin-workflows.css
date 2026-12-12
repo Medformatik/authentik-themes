@@ -1,0 +1,157 @@
+/* Tabs remain scrollable and keep the original focus and route logic. */
+.pf-c-tabs {
+  background: var(--m3-canvas);
+  color: var(--m3-on-surface);
+  border-color: var(--m3-line);
+}
+.pf-c-tabs:not(.pf-m-vertical) .pf-c-tabs__list {
+  background: transparent;
+  box-shadow: inset 0 -1px var(--m3-line);
+  padding-block-start: 0;
+}
+.pf-c-tabs .pf-c-tabs__item .pf-c-tabs__link {
+  display: flex;
+  align-items: center;
+  font: var(--m3-label);
+  padding-block: .75rem;
+  min-height: 3rem;
+  background: transparent;
+  color: var(--m3-on-surface-variant);
+  border: none;
+  box-shadow: none;
+  outline-offset: -3px;
+  transition: background-color var(--m3-ease);
+}
+.pf-c-tabs .pf-c-tabs__item .pf-c-tabs__link::before,
+.pf-c-tabs .pf-c-tabs__item .pf-c-tabs__link::after,
+.pf-c-tabs .pf-c-tabs__list::before { border: none; box-shadow: none; background: transparent; }
+.pf-c-tabs .pf-c-tabs__item .pf-c-tabs__link:hover { background: var(--m3-hover); }
+.pf-c-tabs .pf-c-tabs__item.pf-m-current .pf-c-tabs__link { color: var(--m3-link); }
+.pf-c-tabs:not(.pf-m-vertical) .pf-c-tabs__item.pf-m-current .pf-c-tabs__link::after {
+  content: "";
+  position: absolute;
+  inset: auto .875rem 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--m3-primary);
+}
+.pf-c-tabs.pf-m-vertical .pf-c-tabs__link { border-radius: 9999px; }
+.pf-c-tabs.pf-m-vertical .pf-c-tabs__item.pf-m-current .pf-c-tabs__link {
+  color: var(--m3-on-secondary-container);
+  background: var(--m3-secondary-container);
+}
+.pf-c-tabs__scroll-button { color: var(--m3-on-surface); background: var(--m3-canvas); }
+
+/* Authentik has native dialogs as well as legacy PatternFly modals. */
+dialog.ak-c-dialog, .pf-c-modal-box, dialog.pf-c-modal-box {
+  border-radius: 28px;
+  color: var(--m3-on-surface);
+  background: var(--m3-surface-container-high);
+  border: 0;
+  box-shadow: var(--m3-shadow);
+  font: var(--m3-support);
+}
+dialog.ak-c-dialog::backdrop { background: rgb(0 0 0 / 40%); backdrop-filter: none; }
+.ak-c-dialog__content, .ak-c-dialog__header, .ak-c-dialog__body, .ak-c-dialog__footer,
+.pf-c-modal-box__header, .pf-c-modal-box__body, .pf-c-modal-box__footer {
+  color: var(--m3-on-surface);
+  background-color: var(--m3-surface-container-high);
+  border-color: var(--m3-line);
+}
+.ak-c-dialog__header .pf-c-title, .ak-c-dialog__header h1, .pf-c-modal-box .pf-c-modal-box__title,
+.pf-c-wizard .pf-c-wizard__header .pf-c-wizard__title { font: var(--m3-headline); color: var(--m3-on-surface); }
+.pf-c-wizard, .pf-c-wizard__header, .pf-c-wizard__footer, .pf-c-wizard__nav, .pf-c-wizard__outer-wrap {
+  background: var(--m3-surface-container-high);
+  font: var(--m3-support);
+  color: var(--m3-on-surface);
+  border-color: var(--m3-line);
+  box-shadow: none;
+}
+.pf-c-wizard .pf-c-wizard__main {
+  background: var(--m3-panel);
+  border-radius: 16px;
+  color: var(--m3-on-surface);
+  min-inline-size: 0;
+}
+.pf-c-wizard__main-body, .pf-c-wizard__inner-wrap { min-inline-size: 0; }
+.pf-c-wizard__nav-list .pf-c-wizard__nav-link {
+  font: var(--m3-label);
+  color: var(--m3-on-surface-variant);
+  border-radius: 12px;
+  text-align: start;
+}
+.pf-c-wizard__nav-list .pf-c-wizard__nav-link.pf-m-current {
+  background: var(--m3-secondary-container);
+  color: var(--m3-on-secondary-container);
+}
+.pf-c-wizard__nav-list .pf-c-wizard__nav-link.pf-m-current::before {
+  background: var(--m3-primary);
+  color: var(--m3-on-primary);
+}
+.pf-c-wizard__nav-list .pf-c-wizard__nav-link:disabled { color: var(--m3-on-surface-variant); opacity: .7; }
+:host(ak-wizard-page-type-create) .pf-c-radio,
+:host(ak-wizard-page-type-create) .pf-c-card[role="option"] {
+  border: 1px solid var(--m3-outline-variant);
+  box-shadow: none;
+  background: var(--m3-panel);
+  border-radius: 12px;
+  color: var(--m3-on-surface);
+  cursor: pointer;
+}
+:host(ak-wizard-page-type-create) .pf-c-radio:hover,
+:host(ak-wizard-page-type-create) .pf-c-card[role="option"]:hover {
+  background-color: var(--m3-surface-container-high);
+  border-color: var(--m3-edge);
+}
+:host(ak-wizard-page-type-create) .pf-c-radio:has(:checked),
+:host(ak-wizard-page-type-create) .pf-c-card:is([aria-selected="true"],.pf-m-selected-raised) {
+  border-color: var(--m3-primary);
+  box-shadow: inset 0 0 0 1px var(--m3-primary);
+  background: var(--m3-secondary-container);
+}
+:host(ak-wizard-page-type-create) .pf-c-radio__label { color: var(--m3-on-surface); font: var(--m3-title); }
+:host(ak-wizard-page-type-create) .pf-c-radio__description { color: var(--m3-on-surface-variant); }
+:host(ak-form-group) :is(header, summary), .pf-c-expandable-section__toggle {
+  color: var(--m3-link);
+  font: var(--m3-title);
+}
+.pf-c-alert, .pf-c-banner {
+  --message-bg: var(--m3-info-panel);
+  --message-ink: var(--m3-info);
+  color: var(--message-ink);
+  background: var(--message-bg);
+  border-color: var(--message-ink);
+  font: var(--m3-support);
+  box-shadow: none;
+}
+.pf-c-alert { border-radius: 12px; }
+:is(.pf-c-alert, .pf-c-banner).pf-m-danger {
+  --message-bg: var(--m3-error-container); --message-ink: var(--m3-on-error-container);
+}
+:is(.pf-c-alert, .pf-c-banner).pf-m-success {
+  --message-bg: var(--m3-success-panel); --message-ink: var(--m3-success);
+}
+:is(.pf-c-alert, .pf-c-banner).pf-m-warning {
+  --message-bg: var(--m3-warning-panel); --message-ink: var(--m3-warning);
+}
+.pf-c-alert :is(.pf-c-alert__title, .pf-c-alert__description, .pf-c-alert__icon, p, a[href]),
+.pf-c-banner a[href] { color: var(--message-ink); }
+.pf-c-alert a[href], .pf-c-banner a[href] { text-decoration: underline; }
+@media (max-width: 48rem) {
+  :host(ak-form-element-horizontal) .pf-c-form__group {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: .375rem;
+  }
+  :host(ak-form-element-horizontal) .pf-c-form__group-control { width: 100%; }
+  ak-form-element-horizontal .pf-c-form__group-label { height: auto; width: auto; padding-block: 0; }
+  .pf-c-wizard .pf-c-wizard__header { padding: 1rem 3.25rem 1rem 1rem; }
+  .pf-c-wizard .pf-c-wizard__main-body { padding: 1rem; }
+  .pf-c-wizard .pf-c-wizard__footer, .ak-c-dialog__footer { flex-wrap: wrap; gap: .5rem; padding: 1rem; }
+  :host(ak-wizard-page-type-create) [role="option"].pf-l-grid__item { grid-column: span 12; }
+}
+@media (forced-colors: active) {
+  dialog.ak-c-dialog, .pf-c-modal-box, .pf-c-wizard__nav-link.pf-m-current,
+  .pf-c-tabs__item.pf-m-current .pf-c-tabs__link { border: 2px solid currentColor; }
+}

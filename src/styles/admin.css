@@ -1,2 +1,159 @@
-/* Only active in the admin container, including its shadow roots. */
-body:has(ak-interface-admin) { background: var(--m3-surface); color: var(--m3-on-surface); }
+/* Admin shell. Keep authentik's own grid, navigation state and collapse breakpoints. */
+body:has(ak-interface-admin) {
+  --m3-canvas: var(--m3-surface);
+  --m3-rail: var(--m3-surface-container-low);
+  --m3-line: color-mix(in srgb, var(--m3-outline-variant) 58%, transparent);
+  --m3-success: light-dark(#17683f, #91dcae);
+  --m3-success-panel: light-dark(#d5f4e1, #133928);
+  --m3-warning: light-dark(#754600, #ffd597);
+  --m3-warning-panel: light-dark(#ffebce, #4a3109);
+  --m3-info: light-dark(#155587, #aed6ff);
+  --m3-info-panel: light-dark(#e0efff, #143753);
+  --pf-global--success-color--100: var(--m3-success);
+  --pf-global--danger-color--100: var(--m3-error);
+  --pf-global--warning-color--100: var(--m3-warning);
+  --pf-global--info-color--100: var(--m3-info);
+  background: var(--m3-canvas);
+  color: var(--m3-on-surface);
+}
+:host(ak-interface-admin), .pf-c-page, .pf-c-page__main, .pf-c-page__main-section,
+.pf-c-page__drawer, .pf-c-drawer__content, .pf-c-sidebar, .pf-c-sidebar__panel,
+.pf-c-sidebar__content, .pf-c-page__main-breadcrumb {
+  color: var(--m3-on-surface);
+  font: var(--m3-support);
+  min-inline-size: 0;
+  background-color: var(--m3-canvas);
+}
+.pf-c-content, .pf-c-form, .pf-c-description-list, .pf-c-list, .pf-c-empty-state {
+  color: var(--m3-on-surface);
+  font: var(--m3-support);
+}
+:is(.pf-c-title, .pf-c-card__title, .pf-c-empty-state__title, .pf-c-description-list__term) {
+  font-family: var(--m3-type);
+  font-weight: 500;
+  color: var(--m3-on-surface);
+  overflow-wrap: anywhere;
+}
+.pf-c-description-list__description, .pf-c-empty-state__body, .subtext,
+.pf-c-content small, .pf-c-content p { color: var(--m3-on-surface-variant); }
+a[href]:not(.pf-c-button,[part]) { color: var(--m3-link); text-underline-offset: .15em; }
+a[href]:not(.pf-c-button,[part]):hover { text-decoration: underline; }
+.pf-c-divider, hr { border-color: var(--m3-line); }
+.pf-c-page .pf-c-page__sidebar, :host(ak-sidebar) [part="nav"],
+:host(ak-page-navbar) aside.brand {
+  background: var(--m3-rail);
+  color: var(--m3-on-surface);
+  box-shadow: none;
+  border: none;
+}
+:host(ak-page-navbar) .main-content {
+  color: var(--m3-on-surface);
+  background: var(--m3-canvas);
+  border: none;
+  box-shadow: none;
+}
+:host(ak-page-navbar) .brand .logo { max-inline-size: 10.25rem; }
+:host(ak-page-navbar) .brand .logo img { object-fit: contain; max-width: 100%; }
+:host(ak-page-navbar) .main-content .items.primary { min-width: 0; }
+@media (min-width: 768px) {
+  :host(ak-page-navbar) .main-content:not(:has(.page-description)) .items.primary {
+    grid-row: 1 / -1;
+    align-self: center;
+    padding-block: 0;
+  }
+}
+:host(ak-page-navbar) .main-content .page-title {
+  color: var(--m3-on-surface);
+  font: 400 clamp(1.375rem, 2vw, 1.875rem)/1.25 var(--m3-type);
+  letter-spacing: -.015em;
+  margin-block: 0;
+  overflow-wrap: anywhere;
+}
+:host(ak-page-navbar) .main-content .page-title .accent-icon {
+  color: var(--m3-primary);
+  font-size: 1.375rem;
+}
+:host(ak-page-navbar) .page-description, .pf-c-breadcrumb {
+  font: var(--m3-support);
+  color: var(--m3-on-surface-variant);
+}
+:host(ak-nav-buttons) .pf-c-page__header-tools,
+:host(ak-nav-buttons) .pf-c-notification-badge,
+:host(ak-user-switcher) .pf-c-dropdown__toggle { color: var(--m3-on-surface-variant); background: transparent; }
+:host(ak-sidebar) [part="nav-list"] {
+  padding: .5rem .75rem 1rem;
+  --ak-c-sidebar--gutter: .875rem;
+  --ak-c-sidebar--icon-size: 1.5rem;
+  --ak-c-sidebar__rail--BackgroundColor: var(--m3-line);
+}
+:host(ak-sidebar) [part~="list-item"] { margin-top: .125rem; }
+:host(ak-sidebar) [part~="row"], :host(ak-sidebar) [part="link"] {
+  font: var(--m3-label);
+  align-items: center;
+  text-align: start;
+  white-space: normal;
+  text-decoration: none;
+}
+:host(ak-sidebar) [part~="row"] {
+  min-block-size: 2.75rem;
+  border-radius: 9999px;
+  padding-inline-end: .875rem;
+  color: var(--m3-on-surface-variant);
+  background: transparent;
+  transition: background-color var(--m3-ease);
+}
+:host(ak-sidebar) [part~="row"][data-depth]:not([data-depth="0"]) {
+  min-block-size: 2.5rem;
+  font: var(--m3-support);
+}
+:host(ak-sidebar) [part="label"] {
+  min-width: 0;
+  padding-block: .5rem;
+  align-items: center;
+  line-height: 1.25rem;
+  overflow-wrap: anywhere;
+}
+:host(ak-sidebar) [part="label-text"] { min-width: 0; flex: 1 1 auto; }
+:host(ak-sidebar) [part="toggle"] { padding-inline-end: 0; }
+:host(ak-sidebar) button[part="toggle"] { min-width: 2rem; min-height: 2rem; }
+:host(ak-sidebar) [part~="row"]:hover { background: var(--m3-hover); color: var(--m3-on-surface); }
+:host(ak-sidebar) [part~="row"][part~="current"] {
+  background: var(--m3-secondary-container);
+  color: var(--m3-on-secondary-container);
+  font-weight: 500;
+}
+:host(ak-sidebar) [part~="current"] [part~="rail"]::after {
+  inset-block: calc(50% - .25rem);
+  border: 0;
+  width: .5rem;
+  border-radius: 50%;
+  background: var(--m3-primary);
+}
+:host(ak-sidebar) [part="footer"] {
+  font: var(--m3-support);
+  background: var(--m3-rail);
+  color: var(--m3-on-surface-variant);
+  border: 0;
+}
+:host(ak-sidebar) :is([part~="row"], [part="link"], button[part="toggle"]):focus-visible {
+  outline-offset: -3px;
+}
+.pf-c-page .pf-c-drawer__panel, .pf-c-notification-drawer,
+.pf-c-notification-drawer__header, .pf-c-notification-drawer__list-item {
+  background: var(--m3-panel);
+  color: var(--m3-on-surface);
+  border-color: var(--m3-line);
+}
+.pf-c-notification-drawer__list-item.pf-m-unread { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
+.pf-c-drawer__panel .pf-c-drawer__body { background: var(--m3-panel); }
+@media (max-width: 767px) {
+  :host(ak-page-navbar) .main-content .page-title { font-size: 1.25rem; }
+  :host(ak-page-navbar) .main-content .page-description { font-size: .8125rem; }
+  .pf-c-page__main-section.pf-m-no-padding-mobile { padding-inline: .5rem; }
+}
+@media (pointer: coarse) {
+  :host(ak-sidebar) [part~="row"][data-depth] { min-block-size: 3rem; }
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  :host(ak-sidebar) [part~="current"] { outline: 2px solid currentColor; outline-offset: -2px; }
+}

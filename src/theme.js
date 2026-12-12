@@ -106,6 +106,9 @@ export function createTheme(
       admin && bridge(adminScope, 'ak-admin'),
       admin && '@container ak-admin (min-width: 0px) {',
       admin && assets.admin,
+      admin && assets["admin-controls"],
+      admin && assets["admin-data"],
+      admin && assets["admin-workflows"],
       admin && '}',
     ]
       .filter(Boolean)

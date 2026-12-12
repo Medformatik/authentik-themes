@@ -1,0 +1,133 @@
+/* Compact actions. Preserve the upstream display property, visibility and busy state. */
+.pf-c-button {
+  --admin-bg: transparent;
+  --admin-fg: var(--m3-link);
+  --admin-line: transparent;
+  --admin-layer: 0%;
+  --pf-c-button--BorderRadius: 9999px;
+  --pf-c-button--after--BorderWidth: 0;
+  --pf-c-button--after--BorderRadius: 9999px;
+  --pf-c-button--m-plain--Color: var(--m3-on-surface-variant);
+  font: var(--m3-label);
+  letter-spacing: .00625rem;
+  transition: background-color var(--m3-ease), box-shadow var(--m3-ease);
+}
+.pf-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-tertiary, .pf-m-warning, .pf-m-danger, .pf-m-plain, .pf-m-control, .pf-m-link) {
+  color: var(--admin-fg);
+  background-color: color-mix(in srgb, var(--admin-fg) var(--admin-layer), var(--admin-bg));
+  border: 1px solid var(--admin-line);
+  border-radius: 9999px;
+  min-block-size: 2.5rem;
+  padding: .5rem 1rem;
+  text-decoration: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.pf-c-button[class]::after { border: 0; box-shadow: none; }
+.pf-c-button.pf-m-primary { --admin-bg: var(--m3-primary); --admin-fg: var(--m3-on-primary); }
+.pf-c-button.pf-m-secondary { --admin-line: var(--m3-edge); }
+.pf-c-button.pf-m-tertiary { --admin-bg: var(--m3-secondary-container); --admin-fg: var(--m3-on-secondary-container); }
+.pf-c-button.pf-m-warning { --admin-bg: var(--m3-warning-panel); --admin-fg: var(--m3-warning); }
+.pf-c-button.pf-m-danger { --admin-bg: var(--m3-error); --admin-fg: var(--m3-on-error); }
+.pf-c-button:is(.pf-m-plain,.pf-m-control,.pf-m-link) { padding-inline: .5rem; min-inline-size: 2.5rem; }
+.pf-c-button:is(.pf-m-plain,.pf-m-control):not(.pf-m-danger) { --admin-fg: var(--m3-on-surface-variant); }
+.pf-c-button:hover { --admin-layer: 8%; }
+.pf-c-button:is(:focus-visible,:active) { --admin-layer: 12%; }
+.pf-c-button:is([disabled],[aria-disabled="true"],.pf-m-disabled) {
+  --admin-fg: color-mix(in srgb, var(--m3-on-surface) 48%, transparent);
+  --admin-bg: color-mix(in srgb, var(--m3-on-surface) 10%, transparent);
+  --admin-line: transparent;
+  --admin-layer: 0%;
+  box-shadow: none;
+  cursor: default;
+}
+.pf-c-button.pf-m-progress.pf-m-in-progress { padding-inline-start: 2.5rem; }
+.pf-c-form .pf-c-form__group { min-inline-size: 0; }
+.pf-c-form__group-control, .pf-c-input-group { min-width: 0; }
+.pf-c-form__label, .pf-c-form__label-text, .pf-c-check__label, .pf-c-radio__label {
+  color: var(--m3-on-surface);
+  font: var(--m3-label);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.pf-c-form__label-required { color: var(--m3-error); }
+.pf-c-form__helper-text, .pf-c-helper-text, .pf-c-form__group-label small,
+.pf-c-check__description, .pf-c-radio__description {
+  color: var(--m3-on-surface-variant);
+  font: var(--m3-support);
+  overflow-wrap: anywhere;
+}
+.pf-c-form__helper-text.pf-m-error, .pf-c-helper-text__item.pf-m-error { color: var(--m3-error); }
+.pf-c-form-control:not([type="checkbox"],[type="radio"],[type="hidden"],[hidden]),
+.pf-c-select__toggle, .pf-c-dropdown__toggle:not(.pf-m-plain), .pf-c-menu-toggle {
+  --field-edge: var(--m3-edge);
+  --field-extra: 0px;
+  font: var(--m3-support);
+  color: var(--m3-on-surface);
+  background-color: transparent;
+  caret-color: var(--m3-primary);
+  border-radius: 4px;
+  border: 1px solid var(--field-edge);
+  box-shadow: inset 0 0 0 var(--field-extra) var(--field-edge);
+  min-block-size: 2.5rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: .5rem .75rem;
+}
+select.pf-c-form-control:not([multiple],[hidden]) { padding-inline-end: 2rem; }
+.pf-c-form-control::placeholder { color: var(--m3-on-surface-variant); font: var(--m3-support); opacity: 1; }
+.pf-c-form-control:not([hidden]):hover { --field-edge: var(--m3-on-surface); }
+.pf-c-form-control:not([hidden]):focus { --field-edge: var(--m3-primary); --field-extra: 1px; }
+.pf-c-form-control:not([hidden]):is(:user-invalid, [aria-invalid="true"], .pf-m-error) {
+  --field-edge: var(--m3-error);
+  padding-inline-end: 2.25rem;
+}
+.pf-c-form-control:not([hidden]):is([readonly], :disabled) { background-color: var(--m3-surface-container-high); }
+.pf-c-form-control.pf-m-monospace:not(.ql,[hidden]), .pf-m-monospace, code, pre {
+  font-family: ui-monospace, monospace;
+}
+.pf-c-input-group .pf-c-button.pf-m-control {
+  border-radius: 4px;
+  --admin-line: var(--m3-outline-variant);
+}
+.pf-c-select__toggle::before, .pf-c-dropdown__toggle::before, .pf-c-menu-toggle::before { border: 0; }
+.pf-c-select__toggle-wrapper, .pf-c-dropdown__toggle-text, .pf-c-select__toggle-arrow { color: inherit; }
+input:is([type="checkbox"], [type="radio"]) { accent-color: var(--m3-primary); }
+.pf-c-switch { --pf-c-switch__input--checked__toggle--BackgroundColor: var(--m3-primary); }
+.pf-c-switch__toggle {
+  background: var(--m3-surface-container-highest);
+  box-shadow: inset 0 0 0 1px var(--m3-edge);
+}
+.pf-c-switch__toggle::before { background: var(--m3-on-surface-variant); }
+.pf-c-switch__input:checked ~ .pf-c-switch__toggle { background: var(--m3-primary); box-shadow: none; }
+.pf-c-switch__input:checked ~ .pf-c-switch__toggle::before { background: var(--m3-on-primary); }
+:is(.pf-c-select__menu, .pf-c-dropdown__menu, .pf-c-menu, .pf-c-options-menu__menu, .pf-c-overflow-menu__dropdown) {
+  color: var(--m3-on-surface);
+  background: var(--m3-surface-container-high);
+  border-radius: 8px;
+  box-shadow: var(--m3-shadow);
+}
+:is(.pf-c-select__menu-item, .pf-c-dropdown__menu-item, .pf-c-menu__item, .pf-c-options-menu__menu-item) {
+  font: var(--m3-support);
+  color: var(--m3-on-surface);
+}
+:is(.pf-c-select__menu-item, .pf-c-dropdown__menu-item, .pf-c-menu__item, .pf-c-options-menu__menu-item):hover {
+  background: var(--m3-hover);
+}
+:is(.pf-c-menu__item,.pf-c-select__menu-item)[aria-selected="true"] { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
+:is(a[href],button,[tabindex],[role="tab"],select,input,textarea):focus-visible {
+  outline: 3px solid var(--m3-link) !important;
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .pf-c-button[class], .pf-c-dropdown__menu-item, .pf-c-select__menu-item { min-block-size: 2.75rem; }
+  .pf-c-form-control:not([hidden]) { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-c-button, .pf-c-tabs__link, [part~="row"], [part~="rail"]::after, .ak-c-dialog,
+  .pf-c-page__sidebar, .pf-c-drawer__panel { transition: none !important; animation-duration: 0s !important; }
+}
+@media (forced-colors: active) {
+  .pf-c-button[class], .pf-c-form-control[class] { border: 1px solid ButtonText; }
+  :focus-visible { outline: 3px solid Highlight !important; }
+}
