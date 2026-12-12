@@ -1,0 +1,331 @@
+/* Flow executor. Keep content and sidebar layout choices in the upstream grid. */
+ak-flow-executor::part(main), .pf-c-login .pf-c-login__main {
+  border-radius: 32px;
+  background: var(--lg-material);
+  -webkit-backdrop-filter: var(--lg-filter);
+  backdrop-filter: var(--lg-filter);
+  box-shadow: var(--lg-rim), var(--lg-window) !important;
+  color: var(--lg-ink);
+  min-inline-size: 0;
+  align-self: center;
+  justify-content: flex-start;
+  padding-block: 2rem;
+  overflow-wrap: anywhere;
+}
+.pf-c-login[data-layout] {
+  --pf-c-login__main-footer-band-item--PaddingTop: 0;
+  --ak-c-login--BackgroundColorOverlay: transparent;
+  --ak-c-login__main--BackgroundColor: var(--lg-material);
+  --ak-c-login__main--Color: var(--lg-ink);
+  --ak-global--BackgroundContrastFilter: none;
+  --lg-gutter: clamp(.75rem, 3vw, 2rem);
+  --ak-c-login__main-ColumnWidth: minmax(0, var(--ak-c-login--MaxWidth));
+  font: var(--lg-body);
+}
+.pf-c-login[data-layout="stacked"] {
+  grid-template-rows: minmax(5rem, 1fr) max-content minmax(5rem, 1fr);
+  grid-template-columns: minmax(var(--lg-gutter), 1fr) minmax(0, var(--ak-c-login--MaxWidth)) minmax(var(--lg-gutter), 1fr);
+  block-size: auto;
+}
+.pf-c-login[data-layout]::after { height: auto; }
+.pf-c-login__main [part="challenge"] { padding-block-end: 0 !important; }
+.pf-c-login [part="locale-select"] {
+  --pf-global--Color--100: var(--lg-ink) !important;
+  --ak-c-locale-select--Color: var(--lg-ink);
+  --ak-c-locale-select--Opacity: 1;
+  --ak-c-locale-select__after--Opacity: 1;
+  --ak-c-locale-select--BackgroundColor: transparent;
+  --ak-c-locale-select--label--Color: var(--lg-ink);
+  --ak-c-flow-executor__locale-select--Color--hover: var(--lg-link);
+  color: var(--lg-ink);
+  background: var(--lg-material);
+  -webkit-backdrop-filter: var(--lg-filter);
+  backdrop-filter: var(--lg-filter);
+  box-shadow: var(--lg-rim), var(--lg-shadow);
+  filter: none;
+  border-radius: 9999px;
+  font: var(--lg-label);
+  inset-inline-start: 1rem;
+  inset-block-start: 1rem;
+  max-width: calc(100% - 4.5rem);
+  min-height: 2.75rem;
+  grid-area: auto;
+  padding: .25rem .75rem;
+  gap: .25rem;
+}
+ak-flow-executor::part(locale-select-select) {
+  font: var(--lg-label);
+  max-inline-size: 8rem;
+  min-inline-size: 0;
+}
+.pf-c-login .pf-c-login__main-header.pf-c-brand {
+  padding: 0 var(--ak-c-login--spacer) 1.5rem;
+  justify-content: flex-start;
+  align-items: flex-start;
+  text-align: start;
+}
+.pf-c-login .pf-c-login__main-header.pf-c-brand .branding-logo {
+  max-inline-size: min(75%, 8rem);
+  max-block-size: 3rem;
+  inline-size: auto;
+  block-size: auto;
+  object-fit: contain;
+}
+:host(ak-flow-card) .pf-c-login__main-header {
+  padding: 0 var(--ak-c-login--spacer) 1.5rem;
+  text-align: start;
+  display: block;
+}
+:host(ak-flow-card) .pf-c-login__main-header .pf-c-title {
+  font: 700 clamp(1.625rem, 5vw, 2rem)/1.13 var(--lg-type);
+  letter-spacing: -.012em;
+  display: block;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  max-height: none;
+  text-align: start;
+  text-wrap: balance;
+}
+:host(ak-flow-card) .pf-c-login__main-body {
+  padding-block: 0;
+  min-inline-size: 0;
+}
+:host(ak-flow-card) .pf-c-login__main-footer {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  gap: 1rem;
+  background: transparent;
+}
+.pf-c-login__main-footer-band[name="additional-actions"] {
+  display: grid;
+  padding: 0 var(--ak-c-login--spacer);
+  background: transparent;
+  gap: .625rem;
+  min-inline-size: 0;
+  text-align: center;
+  color: var(--lg-muted);
+  font: var(--lg-support);
+}
+.pf-c-login__main-footer-band .pf-c-login__main-footer-band-item {
+  margin: 0;
+  padding: 0;
+  white-space: normal;
+}
+.pf-c-login__main-footer-band-item a[href], :host(ak-stage-password) a[href] {
+  font: var(--lg-label);
+  color: var(--lg-link);
+  display: inline-block;
+  padding-block: .25rem;
+}
+.pf-c-login .pf-c-login__footer {
+  filter: none;
+  padding: 1rem;
+  align-self: end;
+}
+ak-brand-links [part="list"] {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  padding: .625rem 1rem;
+  background: var(--lg-material);
+  -webkit-backdrop-filter: var(--lg-filter);
+  backdrop-filter: var(--lg-filter);
+  box-shadow: var(--lg-rim), var(--lg-shadow);
+  border-radius: 24px;
+  width: fit-content;
+  max-inline-size: 100%;
+}
+ak-brand-links [part="list-item"], ak-brand-links [part="list-item-link"] {
+  display: inline;
+  max-width: 100%;
+  flex: initial;
+  font: 400 .8125rem/1.125rem var(--lg-type);
+  text-shadow: none;
+  color: var(--lg-muted);
+  margin: 0;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+ak-brand-links [part="list-item-link"][href] { color: var(--lg-link); font-weight: 500; }
+ak-brand-links [part="list-item"]::after { border: 0; }
+
+.pf-c-form {
+  --pf-c-form--GridGap: 1.25rem;
+  row-gap: 1.25rem;
+}
+.pf-c-form .pf-c-button.pf-m-block, .pf-c-button.source-button, .pf-c-button.authenticator-button {
+  min-block-size: var(--lg-size);
+}
+.pf-c-form .pf-c-button.pf-m-block { display: block; width: 100%; }
+ak-flow-input-password .pf-c-input-group {
+  display: flex;
+  align-items: center;
+  padding: 0 .125rem 0 0;
+}
+ak-flow-input-password .pf-c-input-group input.pf-c-form-control {
+  flex: 1 1 0;
+  min-block-size: calc(var(--lg-size) - 2px);
+  background-color: transparent;
+  outline: none;
+  border: none;
+  box-shadow: none;
+  padding-inline-end: .25rem;
+  background-image: none;
+}
+ak-flow-input-password .pf-c-input-group .pf-c-button.pf-m-control {
+  margin: 0;
+  padding: 0;
+  height: 3rem;
+  flex: 0 0 3rem;
+  font-size: 1.125rem;
+  border-radius: 100%;
+}
+:host(ak-form-static) .primary-content {
+  font: var(--lg-label);
+  color: var(--lg-ink);
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+  min-inline-size: 0;
+  margin: 0;
+}
+:host(ak-form-static) .primary-content .username {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25rem;
+  width: auto;
+}
+:host(ak-form-static) img.pf-c-avatar { width: 1.75rem; height: 1.75rem; }
+.pf-c-form ak-form-static[username]:not([username=""]) {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  padding: 0;
+  background: transparent;
+  margin: -.5rem 0 0;
+  font: var(--lg-label);
+  gap: .5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+fieldset[part="source-list"] {
+  display: flex;
+  gap: .75rem;
+  padding: 0 var(--ak-c-login--spacer);
+  flex-wrap: wrap;
+  min-inline-size: 0;
+  justify-content: center;
+}
+.pf-c-button.source-button:not(.pf-m-primary) {
+  --lg-text: var(--lg-ink);
+  padding-inline: .875rem;
+  display: inline-flex;
+  gap: .5rem;
+  align-items: center;
+  justify-content: center;
+}
+.pf-c-button.source-button img { max-inline-size: 1.5rem; }
+.pf-c-form fieldset.ak-c-fieldset[name="device-challenges"] {
+  --ak-c-fieldset--BorderWidth: 0;
+  --ak-c-fieldset--RowGap: .75rem;
+  row-gap: .625rem;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+fieldset[name="device-challenges"] legend.pf-c-title {
+  font: var(--lg-title);
+  margin: 0 0 .375rem;
+  padding: 0;
+}
+.pf-c-button.authenticator-button {
+  --pf-c-button--BorderRadius: 16px;
+  --lg-fill: var(--lg-field);
+  --lg-text: var(--lg-ink);
+  grid-template-columns: 1.5rem minmax(0,1fr);
+  padding: .875rem 1rem;
+  gap: .875rem;
+}
+.authenticator-button i { color: var(--lg-link); }
+.authenticator-button .content { text-align: start; }
+/* Enrollment choices have no leading device icon. */
+.authenticator-button .content:only-child { grid-column: 1 / -1; }
+.authenticator-button .content .pf-c-title { font: var(--lg-title); }
+.authenticator-button .content p { font: var(--lg-support); color: var(--lg-muted); margin: .125rem 0 0; }
+:host(ak-stage-consent) .pf-c-form h3 { font: var(--lg-title); }
+:host(ak-stage-consent) #permissions {
+  color: var(--lg-ink);
+  background: var(--lg-selection);
+  padding: .875rem 1rem .875rem 2rem;
+  border-radius: 16px;
+  margin-inline: 0;
+}
+:host(ak-stage-authenticator-totp) qr-code {
+  background: white;
+  padding: .5rem;
+  max-inline-size: 100%;
+}
+:host(ak-stage-authenticator-totp) qr-code::part(svg) {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  margin-inline: auto;
+}
+@media (max-width: 69.99rem), (max-height: 27.5rem) {
+  .pf-c-login[data-layout] {
+    grid-template-rows: minmax(5rem, 1fr) max-content minmax(5rem, 1fr);
+    grid-template-columns: minmax(var(--lg-gutter), 1fr) minmax(0, var(--ak-c-login--MaxWidth)) minmax(var(--lg-gutter), 1fr);
+    block-size: auto;
+  }
+}
+@media (max-width: 37.49rem), (max-height: 27.5rem) {
+  .pf-c-login .pf-c-login__main { padding-block: 1.5rem; }
+  .pf-c-login [part="locale-select"] { inset-inline-start: .75rem; }
+  .pf-c-form { row-gap: 1rem; }
+  .pf-c-form .pf-c-button.pf-m-block { padding-inline: .75rem; }
+}
+@media (min-width: 70rem) and (min-height: 27.51rem) {
+  .pf-c-login[data-layout^="sidebar"] .pf-c-login__main {
+    height: auto;
+    margin-inline: 1.5rem;
+    max-inline-size: calc(100% - 3rem);
+  }
+  .pf-c-login[data-layout^="sidebar"] [part="locale-select"] { grid-area: header; }
+}
+:host(ak-stage-authenticator-totp) .qr-buttons .pf-c-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .625rem;
+  padding-inline: 1rem;
+  min-height: 3rem;
+}
+:host(ak-stage-authenticator-totp) .qr-buttons .pf-c-button__progress {
+  position: static;
+  transform: none;
+  margin: 0;
+}
+ak-flow-input-password .pf-c-input-group input[aria-invalid="true"].pf-c-form-control {
+  background-image: none !important;
+  padding-inline-end: .25rem;
+}
+
+.pf-c-login .pf-c-login__main-header.pf-c-brand .branding-logo { margin: 0; }
+:host(ak-stage-identification) input[name="uidField"]::placeholder { color: transparent; }
+.pf-c-form-control[name="code"]:not([hidden]) { font-variant-numeric: tabular-nums; letter-spacing: .14em; }
+.pf-c-form .pf-c-button.pf-m-block { --pf-c-button--BorderRadius: 999px; }
+.pf-c-button.source-button:not(.pf-m-primary) { --lg-fill: var(--lg-field); --pf-c-button--BorderRadius: 999px; }
+.pf-c-login .pf-c-login__footer [part="list"] { margin-inline: auto; }
+@media (forced-colors: active) {
+  ak-flow-input-password .pf-c-input-group:focus-within { outline: 3px solid Highlight; }
+}
+:host(:is(ak-stage-identification, ak-stage-password, ak-stage-prompt, ak-stage-authenticator-validate-code)) .pf-c-form__label {
+  display: block;
+  padding: 0 .125rem .5rem;
+}
+ak-flow-input-password .pf-c-input-group input.pf-c-form-control:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.pf-c-form__helper-text.pf-m-error { margin-block-start: .625rem; }

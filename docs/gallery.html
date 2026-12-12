@@ -3,11 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Material You for authentik · Screenshots</title>
+  <title>authentik themes · Screenshots</title>
   <style>
     * { box-sizing: border-box }
     body { margin: 0; color: var(--foreground, CanvasText); font: 14px/1.4 var(--font-sans, system-ui); }
     main { max-width: 1280px; margin: auto }
+    label { display: flex; align-items: center; gap: .75rem; margin-block: .5rem; font-weight: 600 }
+    select { font: inherit; color: inherit; background: var(--card, Canvas); padding: .5rem; border-radius: .625rem; border: 1px solid var(--border, GrayText) }
     nav { display:flex; flex-wrap:wrap; gap:4px; padding-block: 4px 12px }
     button {
       font:inherit; font-weight:500; cursor:pointer; padding: 8px 14px; border-radius: 999px;
@@ -36,6 +38,13 @@
 </head>
 <body>
   <main>
+    <label>Design
+      <select id="theme">
+        <option value="liquid-glass">Liquid Glass</option>
+        <option value="material-you">Material You</option>
+        <option value="stock">Original authentik</option>
+      </select>
+    </label>
     <nav aria-label="Screenshot group">
       <button aria-pressed="true" aria-controls="login">Sign in &amp; MFA</button>
       <button aria-pressed="false" aria-controls="password">Password</button>
@@ -47,35 +56,41 @@
       <button aria-pressed="false" aria-controls="diagram">Flow diagram</button>
     </nav>
     <section class="pair" id="login">
-      <img src="../themes/material-you/screenshots/login.png" alt="Desktop sign-in in light mode">
-      <img src="../themes/material-you/screenshots/mfa.png" alt="Mobile verification method picker">
+      <img src="../themes/liquid-glass/screenshots/login.png" alt="Desktop sign-in in light mode">
+      <img src="../themes/liquid-glass/screenshots/mfa.png" alt="Mobile verification method picker">
     </section>
     <section class="pair" id="password" hidden>
-      <img src="../themes/material-you/screenshots/password-dark.png" alt="Desktop password challenge in dark mode">
-      <img src="../themes/material-you/screenshots/error-mobile.png" alt="Password validation feedback on a phone">
+      <img src="../themes/liquid-glass/screenshots/password-dark.png" alt="Desktop password challenge in dark mode">
+      <img src="../themes/liquid-glass/screenshots/error-mobile.png" alt="Password validation feedback on a phone">
     </section>
     <section id="apps" hidden>
-      <img src="../themes/material-you/screenshots/library.png" alt="App library with six apps in two groups">
+      <img src="../themes/liquid-glass/screenshots/library.png" alt="App library with six apps in two groups">
     </section>
     <section class="pair" id="settings" hidden>
-      <img src="../themes/material-you/screenshots/settings-dark.png" alt="Desktop profile form with vertical navigation">
-      <img src="../themes/material-you/screenshots/settings-mobile.png" alt="320 pixel profile form with centered navigation labels">
+      <img src="../themes/liquid-glass/screenshots/settings-dark.png" alt="Desktop profile form with vertical navigation">
+      <img src="../themes/liquid-glass/screenshots/settings-mobile.png" alt="320 pixel profile form with centered navigation labels">
     </section>
     <section class="pair" id="users" hidden>
-      <img src="../themes/material-you/screenshots/admin-users.png" alt="Admin user directory with the selected path in the sidebar">
-      <img src="../themes/material-you/screenshots/admin-mobile.png" alt="User search and scrollable table in dark mode on a phone">
+      <img src="../themes/liquid-glass/screenshots/admin-users.png" alt="Admin user directory with the selected path in the sidebar">
+      <img src="../themes/liquid-glass/screenshots/admin-mobile.png" alt="User search and scrollable table in dark mode on a phone">
     </section>
     <section id="overview" hidden>
-      <img src="../themes/material-you/screenshots/admin-dashboard.png" alt="Dark dashboard with system status, events and a login chart">
+      <img src="../themes/liquid-glass/screenshots/admin-dashboard.png" alt="Dark dashboard with system status, events and a login chart">
     </section>
     <section id="wizard" hidden>
-      <img src="../themes/material-you/screenshots/admin-wizard.png" alt="First step in the user creation wizard with three account types">
+      <img src="../themes/liquid-glass/screenshots/admin-wizard.png" alt="First step in the user creation wizard with three account types">
     </section>
     <section id="diagram" hidden>
-      <img src="../themes/material-you/screenshots/admin-diagram.png" alt="Flow diagram with editable identification and password stages">
+      <img src="../themes/liquid-glass/screenshots/admin-diagram.png" alt="Flow diagram with editable identification and password stages">
     </section>
   </main>
   <script>
+    const theme = document.querySelector('#theme')
+    function switchTheme() {
+      const base = theme.value === 'stock' ? 'stock/2026.11.0/' : '../themes/' + theme.value + '/screenshots/'
+      for (const img of document.images) img.src = base + img.getAttribute('src').split('/').pop()
+    }
+    theme.addEventListener('change', switchTheme)
     const buttons = document.querySelectorAll('button')
     for (const button of buttons) button.addEventListener('click', () => {
       for (const item of buttons) {

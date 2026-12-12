@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; frame-src 'self' about:; base-uri 'none'; form-action 'none'">
+  <title>authentik themes · Configurator</title>
+  <meta name="description" content="Customize Liquid Glass and Material You for authentik. Compare themes, preview colors and export self-contained Brand CSS.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%235846eb' d='M1 16 16 8 31 16 16 24ZM1 23 5 21 16 27 27 21 31 23 16 31Z'/%3E%3Cpath fill='%2320b5ac' d='M1 9 16 1 31 9 16 17Z'/%3E%3C/svg%3E">
+  <style>/* styles */</style>
+</head>
+<body>
+  <header class="mast">
+    <h1><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path fill="#4332c1" d="M1 23 16 15 31 23 16 31Z"/><path fill="#8973ff" d="M1 16 16 8 31 16 16 24Z"/><path fill="#21b8ac" d="M1 9 16 1 31 9 16 17Z"/></svg>authentik<span>themes</span></h1>
+    <nav aria-label="Main"><button data-page="configure">Configurator</button><button data-page="gallery">Gallery</button><button data-page="install">Install</button></nav>
+    <div class="tools">
+      <a id="offline" data-icon="download" href="theme-builder.html" download aria-label="Download offline configurator" title="Download offline configurator"><span>Offline</span></a>
+      <a data-icon="github" href="https://github.com/Medformatik/authentik-themes" target="_blank" rel="noopener" aria-label="Project on GitHub" title="Project on GitHub"><span>GitHub</span></a>
+    </div>
+  </header>
+  <noscript>Enable JavaScript to preview a theme or use the CSS presets from GitHub.</noscript>
+  <main>
+    <section id="configure" aria-label="Configurator">
+      <div id="workshop">
+        <div class="toolbar">
+          <div class="group" role="group" aria-label="Sample screen">
+            <button data-screen="flow">Sign in</button><button data-screen="apps">Apps</button><button data-screen="settings">Settings</button><button data-screen="admin">Admin</button>
+          </div>
+          <div class="tools">
+            <div class="group" role="group" aria-label="Preview size">
+              <button id="desktop" data-icon="desktop" aria-label="Desktop" title="Desktop"></button><button id="mobile" data-icon="mobile" aria-label="Mobile" title="Mobile"></button>
+            </div>
+            <div class="group" role="group" aria-label="Preview appearance">
+              <button id="light" data-icon="sun" aria-label="Light" title="Light"></button><button id="dark" data-icon="moon" aria-label="Dark" title="Dark"></button>
+            </div>
+            <button id="expand" data-icon="expand" aria-label="Expand preview" title="Expand preview"></button>
+          </div>
+        </div>
+        <div id="canvas"><iframe id="preview" title="Illustrative preview" tabindex="-1" inert sandbox="allow-same-origin"></iframe></div>
+        <div class="row foot">
+          <span id="caption"><i></i>Live preview<span id="note">Sample content</span></span>
+          <button id="share" data-icon="link">Share link</button>
+        </div>
+      </div>
+      <aside aria-label="Theme options">
+        <div class="block">
+          <div class="row"><h2>Theme</h2><button id="reset" data-icon="reset">Reset</button></div>
+          <div id="themes" role="group" aria-label="Design"></div>
+        </div>
+        <div class="block">
+          <div class="row"><label for="seed" class="heading">Accent color</label>
+            <div class="hex"><input type="color" id="picker" aria-label="Pick a custom accent"><input id="seed" spellcheck="false" maxlength="7" autocomplete="off" aria-describedby="problem"></div>
+          </div>
+          <div id="swatches" role="group" aria-label="Accent colors"></div>
+          <div id="glass">
+            <div class="row"><label for="tint">Glass tint</label><output id="density" for="tint"></output></div>
+            <input id="tint" type="range" min="0" max="100">
+          </div>
+          <div id="material">
+            <div class="row"><span>Tonal palette</span><div id="palette"></div></div>
+            <label class="toggle">Embed Roboto<input id="font" type="checkbox" role="switch"></label>
+          </div>
+          <label class="toggle"><span id="art"></span><input id="backdrop" type="checkbox" role="switch"></label>
+        </div>
+        <div class="block apply">
+          <h2>Apply to</h2>
+          <label><input id="flow" type="checkbox">Authentication flows</label>
+          <label><input id="user" type="checkbox">Apps and personal settings</label>
+          <label><input id="admin" type="checkbox">Admin interface</label>
+        </div>
+        <div class="exports">
+          <p id="problem" role="alert"></p>
+          <div class="actions"><button id="copy" class="primary" data-icon="copy">Copy CSS</button><button id="download" class="secondary" data-icon="download">Download CSS</button></div>
+          <span id="status" role="status"></span>
+          <textarea id="manual" hidden readonly aria-label="Generated CSS"></textarea>
+          <small>Includes light, dark and increased contrast</small>
+        </div>
+      </aside>
+    </section>
+    <section id="gallery" class="info" hidden>
+      <h2>Gallery</h2>
+      <p>Compare the default themes with the original authentik interface. These captures use the released frontend and sample data.</p>
+      <div class="row controls">
+        <div class="group" id="comparison" role="group" aria-label="Compare designs"></div>
+        <select id="capture" aria-label="Captured screen"></select>
+      </div>
+      <div class="viewer">
+        <button id="previous" data-icon="left" aria-label="Previous screenshot"></button>
+        <button id="enlarge" title="View full size"><img id="shot" alt=""></button>
+        <button id="next" data-icon="right" aria-label="Next screenshot"></button>
+      </div>
+      <div class="row"><span role="status" id="description"></span><button id="customize" class="primary">Customize</button></div>
+    </section>
+    <section id="install" class="info" hidden>
+      <h2>Install your theme</h2>
+      <p id="compatibility"></p>
+      <ol>
+        <li><div><h3>Copy one stylesheet</h3><p>Choose your interfaces in the configurator and select <strong>Copy CSS</strong>. For the default colors and settings, download one of these presets and open it in a text editor.</p></div>
+          <div class="illustration" id="presets"></div></li>
+        <li><div><h3>Edit the Brand</h3><p>Keep an admin session open. In authentik, go to <strong>System → Brands</strong> and edit the Brand for your test domain. Back up its current Custom CSS.</p></div>
+          <div class="illustration" aria-hidden="true"><strong>System　›　Brands</strong><div class="domain row">login.example.com<span data-icon="edit"></span></div></div></li>
+        <li><div><h3>Paste and save</h3><p>Replace the contents of <strong>Custom CSS</strong> with the complete stylesheet and save. Use one theme at a time. No scripts or external font hosting are needed.</p></div>
+          <div class="illustration" aria-hidden="true"><strong>Custom CSS</strong><code id="snippet"></code><span class="save">Update</span></div></li>
+        <li><div><h3>Check your changes</h3><p>In a private window, test sign-in, MFA, recovery and the selected interfaces. Check both appearances and your mobile layout. Repeat after authentik upgrades.</p></div>
+          <div class="illustration"><strong>To roll back</strong><p>Restore the old Custom CSS, or clear the field if it was empty, then save.</p></div></li>
+      </ol>
+      <footer>Independent community themes for <a href="https://docs.goauthentik.io/customize/branding/" target="_blank" rel="noopener">authentik</a>. All configuration happens in your browser.</footer>
+      <details><summary>Licenses</summary><pre><!-- licenses --></pre></details>
+    </section>
+  </main>
+  <dialog id="share-dialog" aria-labelledby="share-heading">
+    <div class="row"><h2 id="share-heading">Share configuration</h2><button data-close data-icon="close" aria-label="Close"></button></div>
+    <p>This link opens your design, export settings and preview on GitHub Pages.</p>
+    <input id="url" aria-label="Configuration link" readonly>
+    <button id="copy-link" class="primary" data-icon="link">Copy link</button>
+    <span id="link-status" role="status"></span>
+  </dialog>
+  <dialog id="zoom"><button data-close data-icon="close" aria-label="Close image"></button><img id="large" alt=""></dialog>
+  <script type="application/json" id="images"><!-- images --></script>
+  <!-- script -->
+</body></html>

@@ -11,10 +11,15 @@
     "build": "node scripts/build.mjs",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs themes/*/tests/*.test.mjs",
     "check": "npm test && node scripts/build.mjs --check",
-    "test:builder": "node themes/material-you/tests/builder.mjs",
+    "test:builder": "npm run site && node tests/builder.mjs",
     "test:browser": "node themes/material-you/tests/browser.mjs",
     "test:admin": "node themes/material-you/tests/admin.mjs",
-    "verify": "npm run check && npm run test:builder && npm run test:browser && npm run test:browser -- --stock && npm run test:admin"
+    "test:glass:builder": "npm run test:builder",
+    "test:glass:browser": "node themes/liquid-glass/tests/browser.mjs",
+    "test:glass:admin": "node themes/liquid-glass/tests/admin.mjs",
+    "test:glass": "npm run test:glass:browser && npm run test:glass:admin",
+    "verify": "npm run check && npm run test:builder && npm run test:browser && npm run test:browser -- --stock && npm run test:admin && npm run test:glass",
+    "site": "node scripts/site.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/roboto": "5.3.1",

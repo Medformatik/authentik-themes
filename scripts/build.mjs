@@ -10,6 +10,7 @@ const { values } = parseArgs({
     list: { type: 'boolean' },
     check: { type: 'boolean' },
     seed: { type: 'string' },
+    tint: { type: 'string' },
     out: { type: 'string' },
     'system-font': { type: 'boolean' },
     'keep-background': { type: 'boolean' },
@@ -63,6 +64,12 @@ if (list) {
     backdrop: !custom['keep-background'],
   }
   const { generator, assets } = await loadTheme(theme.id)
+  if (custom.tint !== undefined) {
+    if (generator.defaultTint === undefined)
+      throw new Error(theme.name + ' does not support --tint')
+    if (!/^\d+$/.test(custom.tint)) throw new Error('Use an integer percentage for --tint')
+    options.tint = Number(custom.tint)
+  }
   output(path, generator.createTheme(options, assets))
 } else {
   for (const theme of selected) {
@@ -70,6 +77,10 @@ if (list) {
     for (const [file, targets] of Object.entries(theme.presets)) {
       output('dist/' + file, loaded.generator.createTheme(presetOptions(targets), loaded.assets))
     }
-    if (theme.builder) output('dist/' + theme.builder, await bundleBuilder(theme, loaded))
+  }
+  if (selected.some((theme) => theme.builder)) {
+    const builders = themes.filter((theme) => theme.builder)
+    const html = await bundleBuilder(builders)
+    for (const theme of builders) output('dist/' + theme.builder, html)
   }
 }

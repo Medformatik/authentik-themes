@@ -1,13 +1,17 @@
+export function downloadCSS(filename, css) {
+  const link = document.createElement('a')
+  link.download = filename
+  link.href = URL.createObjectURL(new Blob([css], { type: 'text/css' }))
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000)
+}
+
 // The generated file stays local. A delayed clipboard response must not restore stale output.
 export function bindExport({ download, copy, manual, status, filename }) {
   let css = ''
   download.addEventListener('click', () => {
     if (!css) return
-    const link = document.createElement('a')
-    link.download = filename
-    link.href = URL.createObjectURL(new Blob([css], { type: 'text/css' }))
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(link.href), 5000)
+    downloadCSS(filename(), css)
   })
   copy.addEventListener('click', async () => {
     const requested = css

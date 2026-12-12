@@ -1,0 +1,233 @@
+/* Let the upstream tabs handle overflow and keyboard navigation. */
+.pf-c-tabs { background: transparent; color: var(--lg-ink); border: none; }
+.pf-c-tabs .pf-c-tabs__list {
+  background: var(--lg-group);
+  box-shadow: none;
+  border-radius: 14px;
+  padding: .25rem;
+  gap: .125rem;
+}
+.pf-c-tabs .pf-c-tabs__item .pf-c-tabs__link {
+  display: flex;
+  align-items: center;
+  font: var(--lg-label);
+  padding: .375rem .875rem;
+  min-height: var(--lg-size);
+  background: transparent;
+  color: var(--lg-muted);
+  border: 0;
+  box-shadow: none;
+  outline-offset: -3px;
+  transition: background-color var(--lg-ease);
+  border-radius: 10px;
+}
+.pf-c-tabs .pf-c-tabs__item .pf-c-tabs__link::before,
+.pf-c-tabs .pf-c-tabs__item .pf-c-tabs__link::after,
+.pf-c-tabs .pf-c-tabs__list::before { border: 0; box-shadow: none; background: transparent; }
+.pf-c-tabs .pf-c-tabs__item .pf-c-tabs__link:hover { background: var(--lg-hover); }
+.pf-c-tabs .pf-c-tabs__item.pf-m-current .pf-c-tabs__link {
+  color: var(--lg-ink);
+  background: var(--lg-panel);
+  box-shadow: 0 1px 4px #0002;
+}
+.pf-c-tabs__scroll-button { color: var(--lg-ink); background: var(--lg-canvas); }
+
+.pf-c-wizard, .pf-c-wizard__header, .pf-c-wizard__footer, .pf-c-wizard__nav, .pf-c-wizard__outer-wrap {
+  background: transparent;
+  font: var(--lg-support);
+  color: var(--lg-ink);
+  border-color: var(--lg-line);
+  box-shadow: none;
+}
+.pf-c-wizard .pf-c-wizard__main {
+  background: var(--lg-panel);
+  border-radius: 16px;
+  color: var(--lg-ink);
+  min-inline-size: 0;
+}
+.pf-c-wizard__main-body, .pf-c-wizard__inner-wrap { min-inline-size: 0; }
+.pf-c-wizard__nav-list .pf-c-wizard__nav-link {
+  font: var(--lg-label);
+  color: var(--lg-muted);
+  border-radius: 12px;
+  text-align: start;
+}
+.pf-c-wizard__nav-list .pf-c-wizard__nav-link.pf-m-current {
+  background: var(--lg-selection);
+  color: var(--lg-ink);
+}
+.pf-c-wizard__nav-list .pf-c-wizard__nav-link.pf-m-current::before {
+  background: var(--lg-primary);
+  color: var(--lg-on-primary);
+}
+.pf-c-wizard__nav-list .pf-c-wizard__nav-link:disabled { color: var(--lg-muted); opacity: .7; }
+:host(ak-wizard-page-type-create) .pf-c-radio,
+:host(ak-wizard-page-type-create) .pf-c-card[role="option"] {
+  border: 1px solid var(--lg-line);
+  box-shadow: none;
+  background: var(--lg-panel);
+  border-radius: 12px;
+  color: var(--lg-ink);
+  cursor: pointer;
+}
+:host(ak-wizard-page-type-create) .pf-c-radio:hover,
+:host(ak-wizard-page-type-create) .pf-c-card[role="option"]:hover {
+  background-color: var(--lg-group);
+  border-color: var(--lg-edge);
+}
+:host(ak-wizard-page-type-create) .pf-c-radio:has(:checked),
+:host(ak-wizard-page-type-create) .pf-c-card:is([aria-selected="true"],.pf-m-selected-raised) {
+  border-color: var(--lg-primary);
+  box-shadow: inset 0 0 0 1px var(--lg-primary);
+  background: var(--lg-selection);
+}
+:host(ak-wizard-page-type-create) .pf-c-radio__label { color: var(--lg-ink); font: var(--lg-title); }
+:host(ak-wizard-page-type-create) .pf-c-radio__description { color: var(--lg-muted); }
+:host(ak-form-group) :is(header, summary), .pf-c-expandable-section__toggle {
+  color: var(--lg-link);
+  font: var(--lg-title);
+}
+@media (max-width: 48rem) {
+  .pf-c-wizard .pf-c-wizard__header { padding: 1rem 3.25rem 1rem 1rem; }
+  .pf-c-wizard .pf-c-wizard__main-body { padding: 1rem; }
+  .pf-c-wizard .pf-c-wizard__footer, .ak-c-dialog__footer { flex-wrap: wrap; gap: .5rem; padding: 1rem; }
+  :host(ak-wizard-page-type-create) [role="option"].pf-l-grid__item { grid-column: span 12; }
+}
+@media (forced-colors: active) {
+  dialog.ak-c-dialog, .pf-c-modal-box, .pf-c-wizard__nav-link.pf-m-current,
+  .pf-c-tabs__item.pf-m-current .pf-c-tabs__link { border: 2px solid currentColor; }
+}
+
+/* CodeMirror can otherwise make an entire Brand dialog as tall as the stylesheet. */
+:host(ak-code-editor) .cm-editor {
+  color: var(--lg-ink);
+  background: var(--lg-field);
+  border: 1px solid var(--lg-edge);
+  border-radius: 8px;
+  max-height: min(28rem, 42dvh);
+  padding: .375rem 0;
+  min-width: 0;
+}
+:host(ak-code-editor) .cm-editor .cm-scroller {
+  font: .875rem/1.5 ui-monospace, monospace;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--lg-edge) transparent;
+}
+:host(ak-code-editor) .cm-editor .cm-gutters {
+  color: var(--lg-muted);
+  background-color: var(--lg-group);
+  border-color: var(--lg-line);
+}
+:host(ak-code-editor) .cm-editor .cm-content { caret-color: var(--lg-primary); outline: none !important; }
+:host(ak-code-editor) .cm-editor .cm-cursor { border-color: var(--lg-primary); }
+:host(ak-code-editor) .cm-editor .cm-activeLine,
+:host(ak-code-editor) .cm-editor .cm-activeLineGutter { background: var(--lg-hover); }
+:host(ak-code-editor) .cm-editor:focus-within {
+  outline: 2px solid var(--lg-primary);
+  outline-offset: 2px;
+}
+:host(ak-code-editor) .cm-editor .cm-selectionBackground {
+  background: color-mix(in srgb, var(--lg-primary) 24%, transparent) !important;
+}
+
+/* Mermaid writes id-scoped colors onto the SVG. Leave its paths and transforms intact. */
+:host(ak-flow-diagram) svg.flowchart {
+  --node-bg: var(--lg-primary-container);
+  --node-fg: var(--lg-ink);
+  --node-line: var(--lg-primary);
+}
+:host(ak-flow-diagram) svg.flowchart g.node[data-ak-node] {
+  --node-bg: var(--lg-selection);
+  --node-fg: var(--lg-ink);
+  --node-line: var(--lg-accent);
+}
+:host(ak-flow-diagram) svg.flowchart g.node :is(rect.label-container, polygon.label-container, path.label-container, .label-container path) {
+  fill: var(--node-bg) !important;
+  stroke: var(--node-line) !important;
+}
+:host(ak-flow-diagram) svg.flowchart .node .nodeLabel,
+:host(ak-flow-diagram) svg.flowchart .node .nodeLabel :is(p,strong) {
+  color: var(--node-fg) !important;
+  fill: var(--node-fg) !important;
+  font-family: var(--lg-type) !important;
+  font-size: .875rem !important;
+  line-height: 1.4;
+}
+:host(ak-flow-diagram) svg.flowchart .flowchart-link { stroke: var(--lg-edge) !important; }
+:host(ak-flow-diagram) svg.flowchart marker path { fill: var(--lg-edge) !important; stroke: var(--lg-edge) !important; }
+:host(ak-flow-diagram) svg.flowchart .edgeLabel :is(span,p) {
+  color: var(--lg-ink) !important;
+  background-color: var(--lg-panel) !important;
+}
+:host(ak-flow-diagram) .ak-diagram-toolbar .pf-c-button.pf-m-plain {
+  min-inline-size: 0;
+  min-block-size: 0;
+  block-size: 26px;
+  inline-size: 26px;
+  padding: 0;
+  color: var(--lg-link);
+  outline-offset: -2px;
+}
+
+/* Command palette, filters and alternative choices. */
+dialog.ak-c-dialog:has([data-is="command-palette-modal"]) {
+  border-radius: 24px;
+  --ak-c-command-palette--BackgroundColor: transparent;
+  --ak-c-command-palette--BackdropFilter: none;
+  background: var(--lg-material);
+}
+:host(ak-command-palette-modal) .command-palette-form {
+  color: var(--lg-ink);
+  font: var(--lg-body);
+  background-color: transparent;
+}
+:host(ak-command-palette-modal) .command-input {
+  font: var(--lg-body);
+  color: var(--lg-ink);
+  caret-color: var(--lg-primary);
+  border-radius: 24px;
+  border: 0;
+  background: var(--lg-field);
+}
+:host(ak-command-palette-modal) .command-input::placeholder { color: var(--lg-muted); font: var(--lg-body); }
+:host(ak-command-palette-modal) [part="command-item"] {
+  color: var(--lg-ink);
+  border-color: transparent;
+  border-radius: 14px;
+}
+:host(ak-command-palette-modal) .command-item.selected,
+:host(ak-command-palette-modal) .command-item.selected [part="command-button"] {
+  color: var(--lg-ink);
+  background: var(--lg-selection);
+  border-radius: 14px;
+}
+:host(ak-command-palette-modal) [part="command-item-prefix"] { color: var(--lg-link); }
+@media (prefers-contrast: more) {
+  :host(ak-flow-diagram) .ak-diagram-toolbar .pf-c-button.pf-m-plain {
+    color: var(--node-fg);
+    outline-color: var(--node-fg) !important;
+  }
+  :host(ak-command-palette-modal) .command-item.selected [part="command-item-prefix"] {
+    color: var(--lg-ink);
+  }
+}
+label.pf-c-radio {
+  --pf-c-radio--checked--BorderColor: var(--lg-primary);
+  --pf-c-radio--checked--Hover--BorderColor: var(--lg-link);
+  --pf-c-radio--hover--BorderColor: var(--lg-link);
+  --pf-c-radio--checkmark--BorderColor: var(--lg-edge);
+}
+label.pf-c-radio:has(.pf-c-radio__input:checked:not(:disabled)) {
+  --pf-c-radio--checkmark--BorderColor: var(--lg-primary);
+  --pf-c-radio--checkmark--Color: var(--lg-primary);
+}
+.pf-c-switch__input:checked ~ .pf-c-switch__toggle .pf-c-switch__toggle-icon { color: var(--lg-on-primary); }
+@media (max-width: 48rem) {
+  dialog.ak-c-dialog:has([data-is="command-palette-modal"]) {
+    margin-block-start: 5dvh;
+    max-block-size: 90dvh;
+    width: calc(100% - 1rem);
+  }
+  :host(ak-command-palette-modal) .command-input { min-inline-size: 0; width: 100%; }
+}

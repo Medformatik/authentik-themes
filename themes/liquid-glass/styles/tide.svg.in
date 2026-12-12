@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100">
+  <!-- Tide. Each pair is the day and night stop for the same piece of glass. -->
+  <defs>
+    <linearGradient id="sky" x2=".95" y2=".38">
+      <stop stop-color="#1b74eb|080b32"/>
+      <stop offset=".32" stop-color="#71cdff|153679"/>
+      <stop offset=".58" stop-color="#ceeaff|305799"/>
+      <stop offset=".81" stop-color="#e6daff|523e89"/>
+      <stop offset="1" stop-color="#ffbfaa|9d577d"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="1" cy=".21" r=".61">
+      <stop stop-color="#fff5c3|f09b9a"/>
+      <stop offset=".53" stop-color="#ffc0c9|a34480" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#ecc8ff|833ed8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="swell" x1=".26" y1=".15" x2=".6" y2=".78">
+      <stop stop-color="#cbfeff|1ca8cd"/>
+      <stop offset=".23" stop-color="#6ce8fa|126ab2"/>
+      <stop offset=".49" stop-color="#367ee8|123291"/>
+      <stop offset=".78" stop-color="#3348db|100c47"/>
+      <stop offset="1" stop-color="#5745ed|22094e"/>
+    </linearGradient>
+    <linearGradient id="crest" x1=".03" y1=".15" x2=".97" y2=".63">
+      <stop stop-color="#1174df|031746"/>
+      <stop offset=".27" stop-color="#47ebef|008bc9"/>
+      <stop offset=".44" stop-color="#daffff|70f7ff"/>
+      <stop offset=".7" stop-color="#fbfaff|96abff"/>
+      <stop offset="1" stop-color="#febaff|9346ea"/>
+    </linearGradient>
+    <radialGradient id="curl" cx=".2" cy=".74" r=".875">
+      <stop stop-color="#09e9e3|0b83ac"/>
+      <stop offset=".31" stop-color="#178ffa|0749a3"/>
+      <stop offset=".55" stop-color="#1351c8|001949"/>
+      <stop offset=".76" stop-color="#79bcff|152582"/>
+      <stop offset=".97" stop-color="#c1e7ff|7361e9"/>
+      <stop offset="1" stop-color="#f5e1ff|a876ef"/>
+    </radialGradient>
+    <linearGradient id="ripple" x1=".1" y1=".5" x2=".94" y2=".93">
+      <stop stop-color="#e2ffff|64ceee"/>
+      <stop offset=".27" stop-color="#57d2ff|1f62c8"/>
+      <stop offset=".53" stop-color="#376af3|111f75"/>
+      <stop offset=".85" stop-color="#7a64fa|4f2dc3"/>
+      <stop offset="1" stop-color="#d697ff|a456ef"/>
+    </linearGradient>
+    <linearGradient id="dive" x1=".42" y1=".28" x2=".76" y2=".97">
+      <stop stop-color="#10d6fe|1575c0"/>
+      <stop offset=".4" stop-color="#1463dc|082686"/>
+      <stop offset=".72" stop-color="#102dad|060831"/>
+      <stop offset="1" stop-color="#4365fc|121353"/>
+    </linearGradient>
+    <radialGradient id="depth" cx=".1" cy=".82" r=".55">
+      <stop stop-color="#0e21cc|011578" stop-opacity=".85"/>
+      <stop offset=".65" stop-color="#3c70f1|00499c" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#0077ee|254dce" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glint" cx=".695" cy=".68" r=".29">
+      <stop stop-color="#fff5ff|c9bbff" stop-opacity=".86"/>
+      <stop offset=".44" stop-color="#ffc0f1|b987ff" stop-opacity=".36"/>
+      <stop offset="1" stop-color="#feaff1|c493ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="edge" x1=".20" x2=".95" y1=".24" y2=".46">
+      <stop stop-color="#edffff|00ebff" stop-opacity=".2"/>
+      <stop offset=".25" stop-color="#f9ffff|9efdff"/>
+      <stop offset=".7" stop-color="#6189ff|444afd" stop-opacity=".22"/>
+      <stop offset=".95" stop-color="#ffcbe7|ff99aa"/>
+    </linearGradient>
+    <filter id="soft" x="-10%" y="-15%" width="120%" height="130%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="30"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="1100" fill="url(#sky)"/>
+  <rect width="1600" height="1100" fill="url(#sun)"/>
+  <rect width="1600" height="1100" fill="url(#depth)"/>
+  <path fill="none" stroke="url(#crest)" stroke-width="122" opacity=".8" filter="url(#soft)" d="M-50 -100 C130 740 866 1100 1650 70"/>
+  <path fill="url(#swell)" d="M-50 -100 C130 740 866 1100 1650 70 V1200 H-50Z"/>
+  <path fill="url(#crest)" d="M-40 -85 C165 655 871 1081 1650 68 C821 1234 113 653 -40 -85Z"/>
+  <path fill="url(#curl)" stroke="url(#crest)" stroke-width="3" d="M-80 120 C419 1120 957 498 1680 232 V1160 H-80Z"/>
+  <rect width="1600" height="1100" fill="url(#glint)"/>
+  <path fill="none" stroke="url(#edge)" stroke-width="80" filter="url(#soft)" d="M-30 568 C464 1280 1190 425 1640 282"/>
+  <path fill="url(#ripple)" stroke="url(#edge)" stroke-width="3" d="M-30 568 C464 1280 1190 425 1640 282 V1170 H-30Z"/>
+  <path fill="url(#dive)" stroke="url(#crest)" stroke-width="3" d="M-25 671 C369 1139 1155 916 1640 348 Q1177 1079 482 1170 H-25Z"/>
+  <path fill="none" stroke="url(#crest)" stroke-width="65" filter="url(#soft)" opacity=".65" d="M-25 671 C369 1139 1155 916 1640 348"/>
+  <path fill="url(#swell)" opacity=".66" d="M-30 948 C408 1260 1349 822 1640 482 V1170 H-30Z"/>
+</svg>
