@@ -36,9 +36,12 @@
             <button id="expand" data-icon="expand" aria-label="Expand preview" title="Expand preview"></button>
           </div>
         </div>
-        <div id="canvas"><iframe id="preview" title="Illustrative preview" tabindex="-1" inert sandbox="allow-same-origin"></iframe></div>
+        <div id="canvas"><iframe id="preview" title="authentik layout with generated CSS" aria-busy="true" tabindex="-1" inert sandbox="allow-same-origin" srcdoc="&lt;!doctype html&gt;&lt;html lang=en&gt;&lt;body&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><span id="preview-error" hidden>Preview unavailable. Open Gallery to compare the default designs.</span></div>
         <div class="row foot">
-          <span id="caption"><i></i>Live preview<span id="note">Sample content</span></span>
+          <span id="caption"><i></i><span id="live">Live preview</span><span id="note" role="status"></span></span>
+          <div class="group" id="stages" role="group" aria-label="Sign-in step">
+            <button data-stage="flow">Identifier</button><button data-stage="password">Password</button><button data-stage="mfa">MFA</button>
+          </div>
           <button id="share" data-icon="link">Share link</button>
         </div>
       </div>
@@ -77,19 +80,31 @@
         </div>
       </aside>
     </section>
-    <section id="gallery" class="info" hidden>
-      <h2>Gallery</h2>
-      <p>Compare the default themes with the original authentik interface. These captures use the released frontend and sample data.</p>
+    <section id="gallery" hidden aria-label="Gallery">
       <div class="row controls">
         <div class="group" id="comparison" role="group" aria-label="Compare designs"></div>
-        <select id="capture" aria-label="Captured screen"></select>
+        <div class="tools browse">
+          <button id="previous" data-icon="left" aria-label="Previous screenshot"></button>
+          <select id="capture" aria-label="Captured screen"></select>
+          <span id="position"></span>
+          <button id="next" data-icon="right" aria-label="Next screenshot"></button>
+        </div>
+        <div class="tools">
+          <button id="compare" aria-pressed="false">Compare with original</button>
+          <button id="inspect" data-icon="expand" title="Enlarge screenshot" aria-label="Enlarge screenshot"></button>
+        </div>
       </div>
       <div class="viewer">
-        <button id="previous" data-icon="left" aria-label="Previous screenshot"></button>
-        <button id="enlarge" title="View full size"><img id="shot" alt=""></button>
-        <button id="next" data-icon="right" aria-label="Next screenshot"></button>
+        <div id="picture">
+          <button id="enlarge" title="Enlarge screenshot"><img id="shot" alt=""></button>
+          <img id="original" alt="" hidden>
+          <input id="divider" type="range" min="0" max="100" value="50" hidden aria-label="Reveal original interface" aria-describedby="legend">
+        </div>
       </div>
-      <div class="row"><span role="status" id="description"></span><button id="customize" class="primary">Customize</button></div>
+      <div class="row details">
+        <div><span role="status" id="description"></span><span id="legend" hidden></span></div>
+        <button id="customize" class="primary">Customize</button>
+      </div>
     </section>
     <section id="install" class="info" hidden>
       <h2>Install your theme</h2>
@@ -115,7 +130,11 @@
     <button id="copy-link" class="primary" data-icon="link">Copy link</button>
     <span id="link-status" role="status"></span>
   </dialog>
-  <dialog id="zoom"><button data-close data-icon="close" aria-label="Close image"></button><img id="large" alt=""></dialog>
+  <dialog id="zoom" aria-labelledby="zoom-title">
+    <div class="row"><strong id="zoom-title"></strong><button id="actual">Actual pixels</button><button data-close data-icon="close" aria-label="Close image"></button></div>
+    <div id="pan" tabindex="0" aria-label="Screenshot"><img id="large" alt=""></div>
+  </dialog>
+  <script type="application/octet-stream" id="layouts"><!-- layouts --></script>
   <script type="application/json" id="images"><!-- images --></script>
   <!-- script -->
 </body></html>

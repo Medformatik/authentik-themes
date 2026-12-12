@@ -39,7 +39,7 @@ nav button:hover { color:var(--accent); background:none }
 .tools { gap:10px; color:var(--muted) }
 .mast a { padding-inline:8px }
 #configure { display:grid; grid-template-columns:minmax(0,1fr) clamp(340px,27vw,400px); min-height:calc(100dvh - var(--mast)) }
-#workshop { background:var(--paper); padding:0 clamp(18px,2.25vw,42px); position:sticky; top:0; display:grid; grid-template-rows:5.25rem 1fr 4.25rem; height:calc(100dvh - var(--mast)); min-height:460px }
+#workshop { background:var(--paper); padding:0 clamp(18px,2.25vw,42px); position:sticky; top:0; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:5.25rem 1fr 4.25rem; height:calc(100dvh - var(--mast)); min-height:460px }
 .group { padding:3px; background:var(--soft); color:var(--muted); border-radius:10px }
 .group button { padding:0 14px; min-height:32px; border-radius:7px; font-size:.94rem }
 .group button[aria-pressed=true] { color:var(--ink); background:var(--bg); box-shadow:0 1px 3px #1424411f, 0 0 0 1px #232b3810 }
@@ -121,21 +121,40 @@ textarea { width:100%; height:7rem; margin-top:8px; cursor:text }
 .info p,dialog p,footer,details { font-size:1.05rem; color:var(--muted); line-height:1.6 }
 .info p,dialog p { margin:8px 0 }
 .info .row { flex-wrap:wrap }
-.controls { margin:24px 0 14px }
-.viewer { position:relative; background:var(--paper); border-radius:16px; height:clamp(310px,58vh,800px); margin-bottom:14px; display:flex; align-items:center; justify-content:center; padding:12px }
-.viewer button:not(#enlarge),#zoom button { position:absolute; z-index:1; background:var(--bg); padding:10px; border-radius:50%; box-shadow:0 2px 9px #20224423 }
-#previous { left:12px }
-#next,#zoom button { right:12px }
-#enlarge { width:100%; height:100%; padding:0; cursor:zoom-in; background:none }
-#shot { width:100%; height:100%; object-fit:contain }
-#description { color:var(--muted) }
+#gallery { padding:0 clamp(16px,2.4vw,48px); background:var(--paper); min-height:calc(100dvh - var(--mast)) }
+.controls,.details { min-height:5rem; gap:10px; padding-block:12px; flex-wrap:wrap }
+.controls .tools { gap:5px }
+.browse select { color:var(--ink); min-height:36px }
+#position { min-width:48px; text-align:center; font-variant-numeric:tabular-nums; font-size:.9rem }
+#compare { width:auto; padding-inline:12px; border:1px solid var(--edge); color:var(--ink) }
+#compare[aria-pressed=true] { border-color:var(--accent); background:var(--bright); color:var(--accent) }
+.viewer { display:grid; place-items:center; min-height:min(65dvh,60vw) }
+#picture { position:relative; width:min(100%,calc(max(420px,100dvh - var(--mast) - 10.5rem) * var(--ratio))); aspect-ratio:var(--ratio); border-radius:12px; background:var(--bg); box-shadow:0 0 0 1px var(--edge),0 5px 16px #2225460b }
+#enlarge,#shot,#original { display:block; width:100%; height:100%; border-radius:inherit }
+#enlarge { padding:0; cursor:zoom-in; overflow:hidden }
+#original { position:absolute; inset:0; pointer-events:none; clip-path:inset(0 calc(100% - var(--divide)) 0 0) }
+#divider { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:ew-resize; touch-action:pan-y }
+#picture.split::before,#picture.split::after { position:absolute; z-index:1; pointer-events:none; left:var(--divide); background:var(--bg); transform:translateX(-50%); content:""; box-shadow:0 0 0 1px #11142e45,0 1px 5px #11142e38 }
+#picture.split::before { top:0; height:100%; width:2px }
+#picture.split::after { top:50%; transform:translate(-50%,-50%); border-radius:50%; content:"↔"; font-size:22px; display:grid; place-items:center; width:34px; height:34px; color:var(--accent) }
+#picture:has(input:focus-visible) { outline:3px solid var(--accent); outline-offset:3px }
+.details { color:var(--muted) }
+#legend { display:block; font-size:.9rem }
+#customize { min-height:36px }
 dialog { width:min(440px,93%); color:var(--ink); background:var(--bg); padding:24px; border:1px solid var(--edge); border-radius:18px; box-shadow:0 16px 70px #17193238 }
 dialog::backdrop { background:#0b0f2366 }
 #url { width:100%; margin:12px 0; cursor:text }
 #link-status { margin-left:8px }
-#zoom { width:fit-content; padding:0; max-width:98vw; max-height:96vh; border:none; border-radius:10px }
-#zoom button { top:12px; position:fixed; right:20px }
-#large { display:block; max-width:none }
+#zoom { width:98vw; height:96dvh; padding:0; max-width:98vw; max-height:96dvh; border:none; border-radius:12px }
+#zoom[open] { display:grid; grid-template-rows:auto minmax(0,1fr) }
+#zoom .row { padding:10px 14px; font-size:.95rem }
+#zoom-title { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+#zoom .row button { flex:none }
+#actual { margin-left:auto; background:var(--soft) }
+#pan { overflow:auto; background:var(--paper); display:flex }
+#large { margin:auto; max-width:100%; max-height:100%; cursor:zoom-in; flex:none }
+#large.pixels { max-width:none; max-height:none; cursor:zoom-out }
+body:has(#zoom[open]) { overflow:hidden }
 #install { max-width:950px }
 ol { padding:0; list-style:none; counter-reset:step }
 li { padding:30px 0; display:grid; grid-template-columns:auto 1fr 38%; gap:20px; border-bottom:1px solid var(--edge); align-items:start }
@@ -150,6 +169,10 @@ code { display:block }
 .save { display:inline-block; margin-top:10px; padding:5px 12px; color:white; border-radius:6px; background:#2163af }
 footer,details { margin-top:24px }
 pre { font-size:.87rem; white-space:pre-wrap; overflow-wrap:anywhere }
+@media (max-width:965px) {
+  .controls .browse { order:3; width:100%; justify-content:center }
+  #picture { width:min(100%,calc(max(420px,100dvh - var(--mast) - 15rem) * var(--ratio))) }
+}
 @media (max-width:980px) {
   .mast { gap:28px }
   .mast a span { display:none }
@@ -184,9 +207,11 @@ pre { font-size:.87rem; white-space:pre-wrap; overflow-wrap:anywhere }
   #swatches button { width:clamp(27px,8vw,33px) }
   .actions { gap:7px }
   .actions button { font-size:.9rem }
-  .controls .group,select { width:100% }
-  .viewer { height:52dvh; padding:0 0 52px }
-  .viewer button:not(#enlarge) { bottom:7px }
+  .controls .group,.browse { width:100% }
+  .browse select { width:100%; min-width:0 }
+  #gallery .tools button { flex:none }
+  #gallery .controls { justify-content:center }
+  .details { font-size:.9rem }
   .illustration { padding:12px }
 }
 @media(forced-colors:active) {
@@ -195,4 +220,23 @@ pre { font-size:.87rem; white-space:pre-wrap; overflow-wrap:anywhere }
   button[aria-pressed=true],button[aria-current] { outline:2px solid Highlight }
   #swatches button { forced-color-adjust:none }
   button,.tools a { border:1px solid ButtonText }
+}
+#preview-error { position:absolute; inset:0; display:grid; align-content:center; padding:24px; text-align:center; background:var(--bg) }
+#stages button { font-size:.89rem; min-height:28px; padding:0 10px }
+@media (max-width:1060px) {
+  #note:not(.warn) { display:none }
+}
+@media (max-width:650px), (min-width:861px) and (max-width:990px) {
+  .foot:has(#stages:not([hidden])) #caption:not(:has(.warn)) { display:none }
+  .foot:has(#stages:not([hidden])) #caption i, .foot:has(#stages:not([hidden])) #live { display:none }
+  .foot:has(#stages:not([hidden])) #note.warn::before { content:""; margin:0 }
+  .foot { gap:3px }
+  #stages button { padding:0 6px }
+}
+@media (max-width:505px) {
+  #workshop:not(.expanded):has(#mobile[aria-pressed=true]) { height:clamp(480px,80dvh,780px) }
+  #workshop:has(#stages:not([hidden])):has(.warn) { grid-template-rows:96px 1fr 68px }
+  .foot { flex-wrap:wrap }
+  .foot:has(#stages:not([hidden])) #caption:has(.warn) { order:3; flex-basis:100%; justify-content:center }
+  #caption:has(.warn) i,#caption:has(.warn) #live,#note.warn::before { display:none }
 }

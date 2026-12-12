@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url'
 import { chromium, firefox, webkit } from 'playwright-core'
 import { listThemes, loadTheme } from '../scripts/load.mjs'
 import { site, screens } from '../builder/state.js'
+import { gallery as captures } from '../builder/screens.mjs'
 import { style } from './visual.mjs'
 
 const read = (file) => readFileSync(file, 'utf8')
@@ -13,7 +14,11 @@ const hosted = pathToFileURL(root + 'index.html').href
 const packaged = read('dist/theme-builder.html')
 for (const notice of ['MIT License', 'Apache License', 'SIL OPEN FONT LICENSE'])
   assert.ok(packaged.includes(notice))
-assert.ok(read(root + 'index.html').length < 500000)
+// The hosted bundle includes compressed component styles and icon fonts.
+// Keep full-size gallery assets out of the initial page.
+assert.ok(read(root + 'index.html').length < 850000)
+assert.ok(!read(root + 'index.html').includes('data:image/webp;base64,'))
+assert.ok(packaged.length < 9000000)
 assert.deepEqual(
   readdirSync(root).sort(),
   [
@@ -61,22 +66,46 @@ try {
     for (const choice of await get('comparison').locator('button').all()) {
       await choice.click()
       for (const option of await get('capture').locator('option').all()) {
-        await get('capture').selectOption(await option.getAttribute('value'))
-        assert.ok(
-          await get('shot').evaluate(async (img) => {
-            await img.decode()
-            return img.naturalWidth > 0
-          }),
-        )
+        const key = await option.getAttribute('value')
+        await get('capture').selectOption(key)
+        const [, , width, height] = captures[key]
+        const size = await get('shot').evaluate(async (img) => {
+          await img.decode()
+          return [img.naturalWidth, img.naturalHeight]
+        })
+        assert.deepEqual(size, [width * 2, height * 2], key)
+        await fits()
       }
     }
     await get('next').click()
     assert.equal(await get('capture').inputValue(), 'login')
+    await get('compare').click()
+    await get('original').evaluate((img) => img.decode())
+    await get('divider').focus()
+    await page.keyboard.press('ArrowRight')
+    assert.equal(await get('divider').inputValue(), '51')
+    await get('divider').fill('32')
+    assert.match(await style(get('original'), 'clip-path'), /68%/)
+    await get('next').click()
+    assert.equal(await get('divider').inputValue(), '32')
+    await get('compare').click()
     await get('enlarge').click()
     await get('large').evaluate((img) => img.decode())
+    await get('actual').click()
+    assert.ok(
+      await get('pan').evaluate(
+        (el) => el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight,
+      ),
+    )
+    await get('actual').click()
+    assert.ok(await get('pan').evaluate((el) => el.scrollWidth === el.clientWidth))
     await page.keyboard.press('Escape')
     await fits()
-    await nav('configure')
+    await get('capture').selectOption('settings-mobile')
+    await get('customize').click()
+    assert.equal(await get('mobile').getAttribute('aria-pressed'), 'true')
+    assert.ok(await preview.locator('ak-user-stage-prompt').isVisible())
+    await get('reset').click()
   }
   for (const theme of themes) {
     const glass = theme.id === 'liquid-glass'
@@ -134,7 +163,7 @@ try {
     assert.equal(await get('dark').getAttribute('aria-pressed'), 'true')
     assert.equal(await get('mobile').getAttribute('aria-pressed'), 'true')
     assert.equal(await get('offline').getAttribute('href'), theme.builder)
-    assert.ok(await preview.locator('ak-interface-admin').isVisible())
+    await preview.locator('ak-interface-admin').waitFor()
     await page.goto(file + link.hash)
     for (let mask = 0; mask < 8; mask++) {
       const options = { flow: !!(mask & 1), user: !!(mask & 2), admin: !!(mask & 4) }
@@ -148,7 +177,20 @@ try {
       const css = await download()
       assert.ok(css === createTheme({ ...options, ...custom }, assets))
       for (const [screen, id] of Object.entries(screens)) {
-        await click('[data-screen=' + screen + ']')
+        const attr = ['password', 'mfa'].includes(screen) ? 'stage' : 'screen'
+        await click('[data-' + attr + '=' + screen + ']')
+        assert.equal(
+          await preview.locator('input,textarea,form,script,iframe,[contenteditable]').count(),
+          0,
+        )
+        if (screen === 'password') await preview.locator('ak-stage-password').waitFor()
+        if (screen === 'mfa')
+          assert.equal(await preview.locator('.authenticator-button').count(), 3)
+        if (screen === 'apps') assert.equal(await preview.locator('[part=row]').count(), 10)
+        if (screen === 'settings')
+          await preview.getByText('alex.morgan@example.org', { exact: true }).waitFor()
+        if (screen === 'admin')
+          assert.equal(await preview.locator('ak-user-list tbody tr').count(), 7)
         assert.equal((await get('note').textContent()) === 'Excluded from export', !options[id])
         assert.ok(
           await preview
@@ -251,6 +293,29 @@ try {
     assert.ok(await preview.locator('html').evaluate((el) => el.scrollWidth <= el.clientWidth))
   }
   await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto(hosted + '#theme=material-you')
+  await page.waitForFunction(
+    () => document.getElementById('mobile').getAttribute('aria-pressed') === 'true',
+  )
+  await nav('gallery')
+  assert.equal(await get('capture').inputValue(), 'login-mobile')
+  assert.match(await get('description').textContent(), /Material You preset/)
+  await nav('configure')
+  await get('desktop').click()
+  await get('share').click()
+  const desktopLink = new URL(await get('url').inputValue())
+  await page.keyboard.press('Escape')
+  await page.goto('about:blank')
+  await page.goto(hosted + desktopLink.hash)
+  await page.waitForFunction(
+    () => document.getElementById('desktop').getAttribute('aria-pressed') === 'true',
+  )
+  await get('reset').click()
+  assert.equal(await get('mobile').getAttribute('aria-pressed'), 'true')
+  await get('flow').uncheck()
+  await fits()
+  assert.ok(await get('note').isVisible())
+  await get('flow').check()
   await get('dark').click()
   await snap('narrow')
   await gallery()
