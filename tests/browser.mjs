@@ -3,87 +3,140 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { chromium, firefox, webkit } from 'playwright-core'
 import { PNG } from 'pngjs'
 import { render, flows } from './frontend.mjs'
+import { getGenerator, readAssets } from '../scripts/load.mjs'
 
-const css = readFileSync('dist/material-you.css','utf8')
+const css = readFileSync('dist/material-you.css', 'utf8')
+const { createTheme, scheme } = await getGenerator()
+const teal = createTheme({ seed: '#006a60', font: false, backdrop: false }, readAssets())
 const engine = process.env.ENGINE || 'chromium'
-const browser = await ({chromium,firefox,webkit})[engine].launch()
-const style = (loc, prop) => loc.evaluate((el,p)=>getComputedStyle(el).getPropertyValue(p).trim(),prop)
+const browser = await { chromium, firefox, webkit }[engine].launch()
+const style = (loc, prop) =>
+  loc.evaluate((el, p) => getComputedStyle(el).getPropertyValue(p).trim(), prop)
 const stock = process.argv.includes('--stock')
 const update = process.argv.includes('--update')
-const selected = process.argv.slice(2).filter(s=>!s.startsWith('--'))
+const selected = process.argv.slice(2).filter((s) => !s.startsWith('--'))
 const cases = [
-  ['login', {shot:'login'}], ['password',{dark:true,shot:'password-dark'}],
-  ['combined',{width:320,height:580,lang:'de'}], ['error',{width:390,height:740,dark:true,shot:'error-mobile'}],
-  ['setup',{width:320,height:710,dark:true}], ['code',{contrast:'more'}], ['mfa',{width:360,height:740,shot:'mfa'}],
-  ['enrollment',{width:360,height:610}], ['recovery',{width:740,height:360}],
-  ['consent',{dark:true}], ['deny',{}], ['login',{layout:'sidebar_left',width:1280}],
-  ['library',{shot:'library'}], ['library',{dark:true,width:360,height:740}],
-  ['settings',{dark:true,shot:'settings-dark'}], ['settings',{width:320,height:740,dark:true,shot:'settings-mobile'}],
-  ['login',{motion:'reduce',width:320,height:520}]
+  ['login', { shot: 'login' }],
+  ['password', { dark: true, shot: 'password-dark' }],
+  ['combined', { width: 320, height: 580, lang: 'de' }],
+  ['error', { width: 390, height: 740, dark: true, shot: 'error-mobile' }],
+  ['setup', { width: 320, height: 710, dark: true }],
+  ['code', { contrast: 'more' }],
+  ['mfa', { width: 360, height: 740, shot: 'mfa' }],
+  ['enrollment', { width: 360, height: 610 }],
+  ['recovery', { width: 740, height: 360 }],
+  ['consent', { dark: true }],
+  ['deny', {}],
+  ['login', { layout: 'sidebar_left', width: 1280 }],
+  ['library', { shot: 'library' }],
+  ['library', { dark: true, width: 360, height: 740 }],
+  ['settings', { dark: true, shot: 'settings-dark' }],
+  ['settings', { width: 320, height: 740, dark: true, shot: 'settings-mobile' }],
+  ['login', { motion: 'reduce', width: 320, height: 520 }],
+  ['login', { custom: true, dark: true }],
+  ['login', { forcedColors: 'active', width: 390, height: 720 }],
 ]
 
 async function capture(page, name) {
-  if (!name || engine!=='chromium') return
-  const path = 'docs/screens/'+ (stock?'stock-':'')+ name + '.png'
-  const image = await page.screenshot({ animations:'disabled',caret:'hide' })
-  if(update) return writeFileSync(path,image)
-  if(!existsSync(path))throw new Error('Missing reference '+path)
+  if (!name || engine !== 'chromium') return
+  const path = 'docs/screens/' + (stock ? 'stock-' : '') + name + '.png'
+  const image = await page.screenshot({ animations: 'disabled', caret: 'hide' })
+  if (update) return writeFileSync(path, image)
+  if (!existsSync(path)) throw new Error('Missing reference ' + path)
   const a = PNG.sync.read(readFileSync(path))
   const b = PNG.sync.read(image)
-  assert.deepEqual([a.width,a.height],[b.width,b.height])
-  let changed=0
-  for(let i=0;i<a.data.length;i+=4) {
-    if([0,1,2].some(j=>Math.abs(a.data[i+j]-b.data[i+j])>22)) changed++
+  assert.deepEqual([a.width, a.height], [b.width, b.height])
+  let changed = 0
+  for (let i = 0; i < a.data.length; i += 4) {
+    if ([0, 1, 2].some((j) => Math.abs(a.data[i + j] - b.data[i + j]) > 22)) changed++
   }
-  if(changed/(a.width*a.height)>.01){
-    writeFileSync('.cache/'+name+'-actual.png',image)
-    assert.fail(name+' changed in '+changed+' pixels. Inspect .cache/'+name+'-actual.png')
+  if (changed / (a.width * a.height) > 0.01) {
+    writeFileSync('.cache/' + name + '-actual.png', image)
+    assert.fail(name + ' changed in ' + changed + ' pixels. Inspect .cache/' + name + '-actual.png')
   }
 }
 
 async function verify(page, screen, options) {
-  const first = s=>page.locator(s).first()
+  const first = (s) => page.locator(s).first()
   const flow = flows[screen]
-  const listMode = page.viewportSize().width<=768
+  const listMode = page.viewportSize().width <= 768
   const appItem = listMode ? '[part="row"]' : '[part="card"]'
-  const target = flow ? flow[1].component : screen==='library'?appItem:'ak-user-stage-prompt'
-  await first(target).waitFor({state:'visible', timeout:9000})
-  await page.evaluate(()=>document.fonts.ready)
-  await page.waitForLoadState('networkidle',{timeout:6000})
-  if (stock) return capture(page,options.shot)
-  const width=page.viewportSize().width
-  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1),'document overflow')
-  for(const item of await page.locator('input.pf-c-form-control:visible, .pf-c-button:visible, .pf-c-login__main, [part="card"]').all()) {
-    const rect=await item.boundingBox()
-    if(rect && rect.width>2) assert.ok(rect.x>=-1 && rect.x+rect.width<=width+1,
-      'out of bounds '+await item.evaluate(e=>e.outerHTML.slice(0,100))+' '+JSON.stringify(rect))
+  const target = flow ? flow[1].component : screen === 'library' ? appItem : 'ak-user-stage-prompt'
+  await first(target).waitFor({ state: 'visible', timeout: 9000 })
+  await page.evaluate(() => document.fonts.ready)
+  await page.waitForLoadState('networkidle', { timeout: 6000 })
+  if (stock) return capture(page, options.shot)
+  const width = page.viewportSize().width
+  assert.ok(
+    await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+    'document overflow',
+  )
+  for (const item of await page
+    .locator('input.pf-c-form-control:visible, .pf-c-button:visible, .pf-c-login__main, [part="card"]')
+    .all()) {
+    const rect = await item.boundingBox()
+    if (rect && rect.width > 2)
+      assert.ok(
+        rect.x >= -1 && rect.x + rect.width <= width + 1,
+        'out of bounds ' +
+          (await item.evaluate((e) => e.outerHTML.slice(0, 100))) +
+          ' ' +
+          JSON.stringify(rect),
+      )
   }
   if (flow) {
-    assert.equal(await style(first('body'),'background-color'),'rgba(0, 0, 0, 0)')
-    const main=first('.pf-c-login__main')
-    assert.equal(await style(main,'border-top-left-radius'), '28px')
+    const forced = options.forcedColors === 'active'
+    if (!forced) assert.equal(await style(first('body'), 'background-color'), 'rgba(0, 0, 0, 0)')
+    const main = first('.pf-c-login__main')
+    assert.equal(await style(main, 'border-top-left-radius'), '28px')
+    if (options.custom) {
+      assert.equal(await style(main, '--m3-primary'), scheme('#006a60', true).primary)
+      assert.ok(!(await style(main, 'font-family')).includes('AKMaterialRoboto'))
+      assert.match(
+        await page.evaluate(() => getComputedStyle(document.body, '::before').backgroundImage),
+        /flow_background\.jpg/,
+      )
+    }
+    if (forced) {
+      assert.ok(await page.evaluate(() => matchMedia('(forced-colors: active)').matches))
+      assert.equal(
+        await page.evaluate(() => getComputedStyle(document.body, '::before').backgroundImage),
+        'none',
+      )
+    }
     const action = first('.pf-c-button.pf-m-primary')
     if (await action.count()) {
-      assert.ok(parseFloat(await style(action,'border-top-left-radius'))>=24)
-      assert.ok((await action.boundingBox()).height>=48)
-      const result = await action.evaluate(el=>{
-        const color = name => {
-          const value = getComputedStyle(el).getPropertyValue('--m3-'+name).trim()
-          return 'rgb('+value.slice(1).match(/../g).map(s=>parseInt(s,16)).join(', ')+')'
+      assert.ok(parseFloat(await style(action, 'border-top-left-radius')) >= 24)
+      assert.ok((await action.boundingBox()).height >= 48)
+      const result = await action.evaluate((el) => {
+        const color = (name) => {
+          const value = getComputedStyle(el)
+            .getPropertyValue('--m3-' + name)
+            .trim()
+          return (
+            'rgb(' +
+            value
+              .slice(1)
+              .match(/../g)
+              .map((s) => parseInt(s, 16))
+              .join(', ') +
+            ')'
+          )
         }
-        const s=getComputedStyle(el)
+        const s = getComputedStyle(el)
         const ctx = document.createElement('canvas').getContext('2d')
-        const normalized = value => {
-          ctx.fillStyle=value
-          ctx.fillRect(0,0,1,1)
-          return 'rgb('+[...ctx.getImageData(0,0,1,1).data].slice(0,3).join(', ')+')'
+        const normalized = (value) => {
+          ctx.fillStyle = value
+          ctx.fillRect(0, 0, 1, 1)
+          return 'rgb(' + [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3).join(', ') + ')'
         }
-        return [normalized(s.backgroundColor)===color('primary'),s.color===color('on-primary')]
+        return [normalized(s.backgroundColor) === color('primary'), s.color === color('on-primary')]
       })
-      assert.deepEqual(result,[true,true],'primary role pair')
+      if (forced) assert.ok(parseFloat(await style(action, 'border-top-width')) >= 1)
+      else assert.deepEqual(result, [true, true], 'primary role pair')
     }
     assert.ok(await first('ak-brand-links [data-kind=text]').isVisible())
-    if(screen==='combined'){
+    if (screen === 'combined') {
       const bottom = first('[part=additional-actions] a')
       await bottom.scrollIntoViewIfNeeded()
       assert.ok((await bottom.boundingBox()).y < page.viewportSize().height)
@@ -91,107 +144,141 @@ async function verify(page, screen, options) {
       assert.ok(await first('.source-button').isVisible())
       assert.ok(await first('a[data-ouia-component-id="passwordless"]').isVisible())
     }
-    if(screen==='mfa')assert.equal(await page.locator('.authenticator-button').count(),3)
-    if(screen==='setup'){
+    if (screen === 'mfa') assert.equal(await page.locator('.authenticator-button').count(), 3)
+    if (screen === 'setup') {
       assert.ok(await first('qr-code').isVisible())
-      assert.equal(await style(first('.qr-buttons .pf-c-button__progress'),'position'),'static')
+      assert.equal(await style(first('.qr-buttons .pf-c-button__progress'), 'position'), 'static')
     }
-    if(screen==='code')assert.equal(await first('[name=code]').getAttribute('autocomplete'),'one-time-code')
-    if(screen==='consent')assert.equal(await page.locator('#permissions li').count(),2)
-    if(screen==='error')assert.ok(await page.getByText('Please check your password',{exact:false}).isVisible())
-    if(screen==='enrollment')assert.equal(await page.locator('input:visible').count(),3)
-    if(options.motion==='reduce')assert.equal(await style(action,'transition-duration'),'0s')
-    await capture(page,options.shot)
-    if(screen==='password'){
-      const input=first('input[type=password]')
-      assert.ok((await input.boundingBox()).height>=50)
-      assert.equal(await style(first('ak-flow-input-password .pf-c-input-group'),'border-top-width'),'1px')
-      const eye=first('ak-flow-input-password button')
+    if (screen === 'code')
+      assert.equal(await first('[name=code]').getAttribute('autocomplete'), 'one-time-code')
+    if (screen === 'consent') assert.equal(await page.locator('#permissions li').count(), 2)
+    if (screen === 'error')
+      assert.ok(await page.getByText('Please check your password', { exact: false }).isVisible())
+    if (screen === 'enrollment') assert.equal(await page.locator('input:visible').count(), 3)
+    if (options.motion === 'reduce') assert.equal(await style(action, 'transition-duration'), '0s')
+    await capture(page, options.shot)
+    if (screen === 'password') {
+      const input = first('input[type=password]')
+      assert.ok((await input.boundingBox()).height >= 50)
+      assert.equal(
+        await style(first('ak-flow-input-password .pf-c-input-group'), 'border-top-width'),
+        '1px',
+      )
+      const eye = first('ak-flow-input-password button')
       await eye.click()
-      assert.equal(await first('ak-flow-input-password input').getAttribute('type'),'text')
+      assert.equal(await first('ak-flow-input-password input').getAttribute('type'), 'text')
       await eye.click()
       assert.ok(await input.isVisible())
     }
-    if(screen==='login'){
-      const input=first('input[name=uidField]')
+    if (screen === 'login') {
+      const input = first('input[name=uidField]')
       await input.focus()
-      assert.ok((await input.boundingBox()).height>=56)
-      await page.keyboard.press('Tab')
+      assert.ok((await input.boundingBox()).height >= 56)
+      await page.keyboard.press(
+        engine === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab',
+      )
       const focus = first(':focus-visible.pf-c-button')
-      await focus.waitFor({timeout:2000})
-      assert.ok(parseFloat(await style(focus,'outline-width'))>=2)
+      await focus.waitFor({ timeout: 2000 })
+      assert.ok(parseFloat(await style(focus, 'outline-width')) >= 2)
     }
-  } else if(screen==='library'){
+  } else if (screen === 'library') {
     const cards = page.locator(appItem)
-    assert.equal(await cards.count(),6)
-    assert.equal(await style(cards.first(),'border-top-left-radius'), listMode ? '16px':'12px')
-    const search=first('input[name=application-search]')
-    assert.ok((await search.boundingBox()).height>=52)
-    await capture(page,options.shot)
-    if(!listMode){
-      const toggle=first('.library-view-toggle')
+    assert.equal(await cards.count(), 6)
+    assert.equal(await style(cards.first(), 'border-top-left-radius'), listMode ? '16px' : '12px')
+    const search = first('input[name=application-search]')
+    assert.ok((await search.boundingBox()).height >= 52)
+    await capture(page, options.shot)
+    if (!listMode) {
+      const toggle = first('.library-view-toggle')
       await toggle.focus()
       await page.keyboard.press('Space')
-      await first('[part="row"]').waitFor({timeout:4000})
+      await first('[part="row"]').waitFor({ timeout: 4000 })
       await toggle.click()
-      await cards.first().waitFor({timeout:4000})
+      await cards.first().waitFor({ timeout: 4000 })
     }
     await search.fill('Calendar')
-    await cards.nth(1).waitFor({state:'detached',timeout:5000})
-    assert.equal(await cards.count(),1)
+    await cards.nth(1).waitFor({ state: 'detached', timeout: 5000 })
+    assert.equal(await cards.count(), 1)
   } else {
-    assert.equal(await style(first('ak-user-settings-flow-executor .pf-c-card'),'border-top-left-radius'),'12px')
-    await capture(page,options.shot)
-    if(width<=768)assert.ok((await first("ak-user-settings-flow-executor input.pf-c-form-control").boundingBox()).width > width*.6,"profile field too narrow")
-    const offsets = await page.locator('.pf-c-tabs__link:visible').evaluateAll(tabs => tabs.map(tab => {
-      const box = tab.getBoundingClientRect()
-      const text = document.createRange()
-      text.selectNodeContents(tab.querySelector('.pf-c-tabs__item-text'))
-      const ink = text.getBoundingClientRect()
-      return (ink.top + ink.bottom - box.top - box.bottom) / 2
-    }))
-    assert.ok(offsets.length >= 2 && offsets.every(d => Math.abs(d) <= 1.5), 'off-center tabs '+offsets)
-    const tab=page.getByRole('tab',{name:'Credentials'})
-    await tab.click({timeout:3000})
-    await page.getByText('MFA Devices',{exact:true}).first().waitFor({timeout:3000})
+    assert.equal(
+      await style(first('ak-user-settings-flow-executor .pf-c-card'), 'border-top-left-radius'),
+      '12px',
+    )
+    await capture(page, options.shot)
+    if (width <= 768)
+      assert.ok(
+        (await first('ak-user-settings-flow-executor input.pf-c-form-control').boundingBox()).width >
+          width * 0.6,
+        'profile field too narrow',
+      )
+    const offsets = await page.locator('.pf-c-tabs__link:visible').evaluateAll((tabs) =>
+      tabs.map((tab) => {
+        const box = tab.getBoundingClientRect()
+        const text = document.createRange()
+        text.selectNodeContents(tab.querySelector('.pf-c-tabs__item-text'))
+        const ink = text.getBoundingClientRect()
+        return (ink.top + ink.bottom - box.top - box.bottom) / 2
+      }),
+    )
+    assert.ok(
+      offsets.length >= 2 && offsets.every((d) => Math.abs(d) <= 1.5),
+      'off-center tabs ' + offsets,
+    )
+    const tab = page.getByRole('tab', { name: 'Credentials' })
+    await tab.click({ timeout: 3000 })
+    await page.getByText('MFA Devices', { exact: true }).first().waitFor({ timeout: 3000 })
   }
 }
 
 async function isolation() {
-  const page=await browser.newPage()
-  await page.setContent('<ak-interface-admin></ak-interface-admin><ak-flow-executor></ak-flow-executor>')
-  const comparison=await page.evaluate(text=>{
-    const host=document.querySelector('ak-interface-admin')
-    const root=host.attachShadow({mode:'open'})
-    root.innerHTML='<button class="pf-c-button pf-m-primary">Save</button>'
-    const button=root.querySelector('button')
-    const read=()=>[...getComputedStyle(button)].map(key=>getComputedStyle(button).getPropertyValue(key))
-    const before=read()
-    const sheet=new CSSStyleSheet()
+  const page = await browser.newPage()
+  await page.setContent(
+    '<ak-interface-admin></ak-interface-admin><ak-flow-executor></ak-flow-executor>',
+  )
+  const comparison = await page.evaluate((text) => {
+    const host = document.querySelector('ak-interface-admin')
+    const root = host.attachShadow({ mode: 'open' })
+    root.innerHTML = '<button class="pf-c-button pf-m-primary">Save</button>'
+    const button = root.querySelector('button')
+    const read = () =>
+      [...getComputedStyle(button)].map((key) => getComputedStyle(button).getPropertyValue(key))
+    const before = read()
+    const sheet = new CSSStyleSheet()
     sheet.replaceSync(text)
-    document.adoptedStyleSheets=[sheet]
-    root.adoptedStyleSheets=[sheet]
-    return [JSON.stringify(before)===JSON.stringify(read()),getComputedStyle(host).getPropertyValue('--m3-primary')]
-  },css)
-  assert.deepEqual(comparison,[true,''])
+    document.adoptedStyleSheets = [sheet]
+    root.adoptedStyleSheets = [sheet]
+    return [
+      JSON.stringify(before) === JSON.stringify(read()),
+      getComputedStyle(host).getPropertyValue('--m3-primary'),
+    ]
+  }, css)
+  assert.deepEqual(comparison, [true, ''])
   await page.close()
   console.log('PASS admin isolation fixture')
 }
 
 try {
-  if(!stock)await isolation()
-  for (const [screen,options] of cases){
-    if(selected.length && !selected.includes(screen))continue
-    if(stock && !options.shot)continue
-    const {page,problems}=await render(browser,screen,{css:stock?'':css,...options})
-    try{
-      await verify(page,screen,options)
-      assert.deepEqual(problems,[])
-      console.log('PASS',screen,options)
-    }catch(error){
-      console.error(screen,options,problems.slice(0,2))
-      await page.screenshot({path:'.cache/failure.png',fullPage:true})
+  if (!stock) await isolation()
+  for (const [screen, options] of cases) {
+    if (selected.length && !selected.includes(screen)) continue
+    if (stock && !options.shot) continue
+    if (options.forcedColors && engine !== 'chromium') continue
+    const { page, problems } = await render(browser, screen, {
+      css: stock ? '' : options.custom ? teal : css,
+      ...options,
+    })
+    try {
+      await verify(page, screen, options)
+      assert.deepEqual(problems, [])
+      console.log('PASS', screen, options)
+    } catch (error) {
+      console.error(screen, options, problems.slice(0, 2))
+      await page.screenshot({ path: '.cache/failure.png', fullPage: true })
       throw error
-    }finally{await page.close()}
+    } finally {
+      await page.close()
+    }
   }
-} finally { await browser.close() }
+} finally {
+  await browser.close()
+}

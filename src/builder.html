@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'">
+  <title>Material You for authentik · Theme builder</title>
+  <style>/* styles */</style>
+</head>
+<body>
+  <header>
+    <svg aria-hidden="true" viewBox="0 0 48 48" width="44" height="44">
+      <g fill="currentColor">
+        <rect x="15" y="1" width="18" height="46" rx="9"/>
+        <rect x="1" y="15" width="46" height="18" rx="9"/>
+        <rect x="15" y="1" width="18" height="46" rx="9" transform="rotate(45 24 24)"/>
+        <rect x="15" y="1" width="18" height="46" rx="9" transform="rotate(-45 24 24)"/>
+      </g>
+      <circle cx="24" cy="24" r="9" fill="#ffdbd2"/>
+    </svg>
+    <h1>Material You <span>for authentik</span></h1>
+    <small>2026.11.0</small>
+  </header>
+  <main>
+    <section class="controls" aria-label="Theme options">
+      <h2>Brand color</h2>
+      <p>Pick a starting color for both light and dark palettes.</p>
+      <div class="presets">
+        <button data-seed="#6750a4">Violet</button>
+        <button data-seed="#006a60">Teal</button>
+        <button data-seed="#275f9f">Blue</button>
+        <button data-seed="#904b36">Clay</button>
+      </div>
+      <div class="color">
+        <label for="seed">Hex color</label>
+        <input id="seed" value="#6750a4" autocomplete="off" spellcheck="false" aria-describedby="error">
+        <input id="picker" type="color" value="#6750a4" aria-label="Open color picker">
+      </div>
+      <p id="error" role="alert" hidden>Use # followed by six hex digits.</p>
+      <hr>
+      <label class="row"><input type="checkbox" id="font" checked> Embed Roboto</label>
+      <label class="row"><input type="checkbox" id="backdrop" checked> Use tonal background</label>
+      <div class="actions">
+        <button id="download" disabled>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
+          </svg>
+          Download CSS
+        </button>
+        <button id="copy" disabled>Copy CSS</button>
+      </div>
+      <div class="feedback"><span id="status" role="status"></span> <span id="size"></span></div>
+      <textarea id="manual" hidden readonly aria-label="CSS to copy"></textarea>
+    </section>
+    <section class="demo" aria-label="Preview">
+      <div class="toolbar">
+        <h2>Preview</h2>
+        <div class="modes" role="group" aria-label="Preview mode">
+          <button id="light" aria-pressed="true">Light</button>
+          <button id="dark" aria-pressed="false">Dark</button>
+        </div>
+      </div>
+      <div id="preview" role="img" aria-label="Sample sign-in">
+        <div class="panel" inert>
+          <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+            <path d="M20 1 38 11 20 21 2 11Z" fill="var(--m3-primary)"/>
+            <path d="M2 14 18.5 23.5V39L2 29Z" fill="var(--m3-secondary)"/>
+            <path d="M38 14 21.5 23.5V39L38 29Z" fill="var(--m3-tertiary)"/>
+          </svg>
+          <div class="title">Sign in</div>
+          <div class="field"><span>Email or username <b>*</b></span></div>
+          <div class="primary">Continue</div>
+          <div>Need an account? <strong>Sign up</strong></div>
+          <strong>Forgot username or password?</strong>
+        </div>
+      </div>
+      <p>Sample sign-in. Your own logo, content and flow steps stay in place.</p>
+    </section>
+  </main>
+  <footer>
+    <p>Back up your current CSS, then paste the new CSS into <strong>System → Brands → Custom CSS</strong>.</p>
+    <details>
+      <summary>Licenses</summary>
+      <pre><!-- licenses --></pre>
+    </details>
+  </footer>
+  <noscript>Open this file in a browser with JavaScript enabled to build your theme offline.</noscript>
+  <!-- script -->
+</body>
+</html>
