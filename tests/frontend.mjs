@@ -196,10 +196,10 @@ function list(results = []) {
 }
 function shell(kind, brand, config, dark, lang, layout) {
   const flow = kind === 'flow'
-  const path = {flow:'FlowInterface', admin:'AdminInterface',user:'UserInterface'}[kind]
+  const path = { flow: 'FlowInterface', admin: 'AdminInterface', user: 'UserInterface' }[kind]
   const content = flow
     ? `<ak-drawer id="flow-drawer"><ak-flow-executor slug="sample" data-layout="${layout}" loading><ak-brand-links name="flow-links" slot="footer"></ak-brand-links></ak-flow-executor></ak-drawer>`
-    : '<ak-interface-'+kind+'></ak-interface-'+kind+'>'
+    : '<ak-interface-' + kind + '></ak-interface-' + kind + '>'
   const escape = (s) => s.replace(/[<>&]/g, (c) => '\\u00' + c.charCodeAt(0).toString(16).toUpperCase())
   const mode = dark ? 'dark' : 'light'
   return `<!doctype html><html lang="${lang}" data-theme="${mode}" data-theme-choice="${mode}" class="${dark ? 'pf-theme-dark' : ''}">
@@ -259,7 +259,7 @@ export async function render(browser, screen, options = {}) {
     cache_timeout_flows: 0,
   }
   const html = shell(kind, brand, config, dark, lang, layout)
-  const currentUser = options.admin ? {...user, is_superuser:true, is_staff:true} : user
+  const currentUser = options.admin ? { ...user, is_superuser: true, is_staff: true } : user
   const problems = []
   page.on('pageerror', (err) => problems.push(err.stack?.slice(0, 600) ?? String(err)))
   if (process.env.DEBUG_THEME) page.on('console', (m) => console.log(m.type(), m.text().slice(0, 190)))
@@ -292,7 +292,7 @@ export async function render(browser, screen, options = {}) {
     if (p.startsWith('/icons/'))
       return route.fulfill({ contentType: 'image/svg+xml', body: icon(+p[7]) })
     if (process.env.DEBUG_THEME) console.log(p)
-    let json = options.admin?.(url,{list,brand,user:currentUser,apps})
+    let json = options.admin?.(url, { list, brand, user: currentUser, apps })
     if (json !== undefined) return route.fulfill({ json })
     json = list()
     if (p.includes('/flows/executor/')) {
@@ -304,7 +304,7 @@ export async function render(browser, screen, options = {}) {
         },
       ]
       json = { type: 'native', flow_info: { title, layout, background: '' }, ...values }
-    } else if (p.includes('/users/me/')) json = { user:currentUser, users: [currentUser] }
+    } else if (p.includes('/users/me/')) json = { user: currentUser, users: [currentUser] }
     else if (p.endsWith('/core/user_consent/'))
       json = list([
         {
@@ -328,7 +328,7 @@ export async function render(browser, screen, options = {}) {
       }
     return route.fulfill({ json })
   })
-  const path = flow ? '/if/flow/sample/' : '/if/'+kind+'/' + screen
+  const path = flow ? '/if/flow/sample/' : '/if/' + kind + '/' + screen
   await page.goto(origin + path, { waitUntil: 'load' })
   return { page, problems }
 }

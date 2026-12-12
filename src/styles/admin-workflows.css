@@ -155,3 +155,128 @@ dialog.ak-c-dialog::backdrop { background: rgb(0 0 0 / 40%); backdrop-filter: no
   dialog.ak-c-dialog, .pf-c-modal-box, .pf-c-wizard__nav-link.pf-m-current,
   .pf-c-tabs__item.pf-m-current .pf-c-tabs__link { border: 2px solid currentColor; }
 }
+
+/* CodeMirror can otherwise make an entire Brand dialog as tall as the stylesheet. */
+:host(ak-code-editor) .cm-editor {
+  color: var(--m3-on-surface);
+  background: var(--m3-surface-container-lowest);
+  border: 1px solid var(--m3-edge);
+  border-radius: 8px;
+  max-height: min(28rem, 42dvh);
+  padding: .375rem 0;
+  min-width: 0;
+}
+:host(ak-code-editor) .cm-editor .cm-scroller {
+  font: .875rem/1.5 ui-monospace, monospace;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--m3-edge) transparent;
+}
+:host(ak-code-editor) .cm-editor .cm-gutters {
+  color: var(--m3-on-surface-variant);
+  background-color: var(--m3-surface-container);
+  border-color: var(--m3-outline-variant);
+}
+:host(ak-code-editor) .cm-editor .cm-content { caret-color: var(--m3-primary); outline: none !important; }
+:host(ak-code-editor) .cm-editor .cm-cursor { border-color: var(--m3-primary); }
+:host(ak-code-editor) .cm-editor .cm-activeLine,
+:host(ak-code-editor) .cm-editor .cm-activeLineGutter { background: var(--m3-hover); }
+:host(ak-code-editor) .cm-editor:focus-within {
+  outline: 2px solid var(--m3-primary);
+  outline-offset: 2px;
+}
+:host(ak-code-editor) .cm-editor .cm-selectionBackground {
+  background: color-mix(in srgb, var(--m3-primary) 24%, transparent) !important;
+}
+
+/* Mermaid writes id-scoped colors onto the SVG. Leave its paths and transforms intact. */
+:host(ak-flow-diagram) svg.flowchart {
+  --node-bg: var(--m3-primary-container);
+  --node-fg: var(--m3-on-primary-container);
+  --node-line: var(--m3-primary);
+}
+:host(ak-flow-diagram) svg.flowchart g.node[data-ak-node] {
+  --node-bg: var(--m3-secondary-container);
+  --node-fg: var(--m3-on-secondary-container);
+  --node-line: var(--m3-secondary);
+}
+:host(ak-flow-diagram) svg.flowchart g.node :is(rect.label-container, polygon.label-container, path.label-container, .label-container path) {
+  fill: var(--node-bg) !important;
+  stroke: var(--node-line) !important;
+}
+:host(ak-flow-diagram) svg.flowchart .node .nodeLabel,
+:host(ak-flow-diagram) svg.flowchart .node .nodeLabel :is(p,strong) {
+  color: var(--node-fg) !important;
+  fill: var(--node-fg) !important;
+  font-family: var(--m3-type) !important;
+  font-size: .875rem !important;
+  line-height: 1.4;
+}
+:host(ak-flow-diagram) svg.flowchart .flowchart-link { stroke: var(--m3-edge) !important; }
+:host(ak-flow-diagram) svg.flowchart marker path { fill: var(--m3-edge) !important; stroke: var(--m3-edge) !important; }
+:host(ak-flow-diagram) svg.flowchart .edgeLabel :is(span,p) {
+  color: var(--m3-on-surface) !important;
+  background-color: var(--m3-panel) !important;
+}
+:host(ak-flow-diagram) .ak-diagram-toolbar .pf-c-button.pf-m-plain {
+  min-inline-size: 0;
+  min-block-size: 0;
+  block-size: 26px;
+  inline-size: 26px;
+  padding: 0;
+  color: var(--m3-link);
+  outline-offset: -2px;
+}
+
+/* Command palette, filters and alternative choices. */
+dialog.ak-c-dialog:has([data-is="command-palette-modal"]) {
+  border-radius: 28px;
+  --ak-c-command-palette--BackgroundColor: var(--m3-surface-container-high);
+  --ak-c-command-palette--BackdropFilter: none;
+  background: var(--m3-surface-container-high);
+}
+:host(ak-command-palette-modal) .command-palette-form {
+  color: var(--m3-on-surface);
+  font: var(--m3-body);
+  background-color: var(--m3-surface-container-high);
+}
+:host(ak-command-palette-modal) .command-input {
+  font: var(--m3-body);
+  color: var(--m3-on-surface);
+  caret-color: var(--m3-primary);
+  border-radius: 24px;
+  border: 0;
+  background: var(--m3-surface-container-lowest);
+}
+:host(ak-command-palette-modal) .command-input::placeholder { color: var(--m3-on-surface-variant); font: var(--m3-body); }
+:host(ak-command-palette-modal) [part="command-item"] {
+  color: var(--m3-on-surface);
+  border-color: transparent;
+  border-radius: 14px;
+}
+:host(ak-command-palette-modal) .command-item.selected,
+:host(ak-command-palette-modal) .command-item.selected [part="command-button"] {
+  color: var(--m3-on-secondary-container);
+  background: var(--m3-secondary-container);
+  border-radius: 14px;
+}
+:host(ak-command-palette-modal) [part="command-item-prefix"] { color: var(--m3-link); }
+label.pf-c-radio {
+  --pf-c-radio--checked--BorderColor: var(--m3-primary);
+  --pf-c-radio--checked--Hover--BorderColor: var(--m3-link);
+  --pf-c-radio--hover--BorderColor: var(--m3-link);
+  --pf-c-radio--checkmark--BorderColor: var(--m3-edge);
+}
+label.pf-c-radio:has(.pf-c-radio__input:checked:not(:disabled)) {
+  --pf-c-radio--checkmark--BorderColor: var(--m3-primary);
+  --pf-c-radio--checkmark--Color: var(--m3-primary);
+}
+.pf-c-switch__input:checked ~ .pf-c-switch__toggle .pf-c-switch__toggle-icon { color: var(--m3-on-primary); }
+@media (max-width: 48rem) {
+  dialog.ak-c-dialog:has([data-is="command-palette-modal"]) {
+    margin-block-start: 5dvh;
+    max-block-size: 90dvh;
+    width: calc(100% - 1rem);
+  }
+  :host(ak-command-palette-modal) .command-input { min-inline-size: 0; width: 100%; }
+}
