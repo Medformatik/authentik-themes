@@ -28,37 +28,37 @@ Keep development serial, one page at a time. Pin the 2026.11.0 frontend. Use CSS
 
 Files in `src/theme.js`, `scripts/build.mjs`, `tests/theme.test.mjs`, package metadata and `src/styles/`. Build `createTheme({seed, font, backdrop}, assets)` returning CSS. Bundle the same module for Node and the local tool to resolve upstream extensionless imports.
 
-- [ ] Add failing tests for six-digit seed validation, role contrast without rounding, determinism, document escaping, scopes and no remote requests. Run `npm test` before implementation.
-- [ ] Implement paired normal and increased-contrast schemes, local Roboto with OFL notice, optional system font and background, CSS assembly and CLI output. Preserve the default artifact when generating a separate seed.
-- [ ] Run `npm test`, build twice, compare bytes and commit.
+- [x] Add failing tests for six-digit seed validation, role contrast without rounding, determinism, document escaping, scopes and no remote requests. Run `npm test` before implementation.
+- [x] Implement paired normal and increased-contrast schemes, local Roboto with OFL notice, optional system font and background, CSS assembly and CLI output. Preserve the default artifact when generating a separate seed.
+- [x] Run `npm test`, build twice, compare bytes and commit.
 
 ### Task 2: Released frontend harness
 
 Files in `tests/assets.mjs`, `tests/frontend.mjs` and `tests/browser.mjs`. Verify and cache the pinned public web layer. Reproduce the server's HTML data and CSS embedding. Serve sample challenges and user responses only inside the page's isolated request handler.
 
-- [ ] Load stock flow and library screens with the matching compiled entrypoints. Check form and app markup and record before screens.
-- [ ] Write failing checks for M3 computed styles inside shadow roots, joined password controls, alternate stages, navigation, layout bounds, focus, admin isolation and user settings.
-- [ ] Run `npm run test:browser` with a single browser and confirm the missing styling fails for the expected reason.
+- [x] Load stock flow and library screens with the matching compiled entrypoints. Check form and app markup and record before screens.
+- [x] Write failing checks for M3 computed styles inside shadow roots, joined password controls, alternate stages, navigation, layout bounds, focus, admin isolation and user settings.
+- [x] Run `npm run test:browser` with a single browser and confirm the missing styling fails for the expected reason.
 
 ### Task 3: Scope, controls and authentication
 
 Files in `src/styles/base.css`, `controls.css` and `flow.css`. Define the bridge, feedback and layouts used by the assembly function.
 
-- [ ] Scope both global token mappings and shared controls, handle dark overrides and keep admin stock.
-- [ ] Build login panel and backdrop, locale control, fields, buttons, provider and MFA choices, code inputs, warning/error states, recovery, enrollment and consent treatment.
-- [ ] Check real stage renders, keyboard and reveal controls, 320 px reflow, translations, short landscape, high contrast and reduced motion. Correct observed defects and commit.
+- [x] Scope both global token mappings and shared controls, handle dark overrides and keep admin stock.
+- [x] Build login panel and backdrop, locale control, fields, buttons, provider and MFA choices, code inputs, warning/error states, recovery, enrollment and consent treatment.
+- [x] Check real stage renders, keyboard and reveal controls, 320 px reflow, translations, short landscape, high contrast and reduced motion. Correct observed defects and commit.
 
 ### Task 4: Authenticated surfaces
 
 Files in `src/styles/user.css` and browser fixtures.
 
-- [ ] Check stock library layout, search, profile and security tabs. Implement header, search, application cards, tabs, drawers, tables, dialogs and settings controls without changing placement decisions.
-- [ ] Verify keyboard use and text at narrow and desktop sizes and compare admin styles. Run the accumulated browser suite and commit.
+- [x] Check stock library layout, search, profile and security tabs. Implement header, search, application cards, tabs, drawers, tables, dialogs and settings controls without changing placement decisions.
+- [x] Verify keyboard use and text at narrow and desktop sizes and compare admin styles. Run the accumulated browser suite and commit.
 
 ### Task 5: Portable configurator and handoff
 
 Files in `src/builder.html`, `src/builder.js`, `scripts/build.mjs`, `dist/`, `README.md`, `docs/screens/` and `tests/`.
 
-- [ ] Add a failing offline check for seed selection and byte-identical download. Implement light/dark previews, color entry, font and backdrop settings, copy and download. Keep preview inert and label its scope.
-- [ ] Record representative real-component screenshots, compare with approved local baselines and document repeatable commands, limits, dependency notices, deployment and rollback.
-- [ ] Verify a clean build with `npm ci`, `npm run build`, `npm test` and `npm run test:browser` sequentially. Review generated content and Git state. Bundle accessible local artifacts, commit and report the evidence and gaps.
+- [x] Add a failing offline check for seed selection and byte-identical download. Implement light/dark previews, color entry, font and backdrop settings, copy and download. Keep preview inert and label its scope.
+- [x] Record representative real-component screenshots, compare with approved local baselines and document repeatable commands, limits, dependency notices, deployment and rollback.
+- [x] Verify a clean build with `npm ci`, `npm run build`, `npm test` and `npm run test:browser` sequentially. Review generated content and Git state. Bundle accessible local artifacts, commit and report the evidence and gaps.
