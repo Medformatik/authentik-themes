@@ -4,7 +4,7 @@
 
 An independent CSS interpretation of Apple's [Liquid Glass](https://developer.apple.com/videos/play/wwdc2025/219/) design for the web. It uses the local system font, soft reflections on navigation and task sheets, and opaque fields and tables. Desktop layouts keep compact controls and a sidebar. Narrow screens get larger actions, grouped lists and a reflowing settings menu. Your Brand, authentication methods and account actions stay in place.
 
-![Light sign-in with Tide wallpaper](screenshots/login.png)
+![Light sign-in with Tide wallpaper](screenshots/login.webp)
 
 ## Install or roll back
 
@@ -39,20 +39,22 @@ These are captures of the pinned authentik frontend with synthetic accounts and 
 
 | Screen | Original | Liquid Glass |
 | --- | --- | --- |
-| Sign in | [Light](../../docs/stock/2026.11.0/login.png) | [Light](screenshots/login.png) |
-| Password | [Dark](../../docs/stock/2026.11.0/password-dark.png) | [Dark](screenshots/password-dark.png) |
-| Incorrect password | [Mobile](../../docs/stock/2026.11.0/error-mobile.png) | [Mobile](screenshots/error-mobile.png) |
-| MFA choices | [Mobile](../../docs/stock/2026.11.0/mfa.png) | [Mobile](screenshots/mfa.png) |
-| Applications | [Desktop](../../docs/stock/2026.11.0/library.png) | [Desktop](screenshots/library.png) · [Mobile](screenshots/library-mobile.png) |
-| Settings | [Desktop](../../docs/stock/2026.11.0/settings-dark.png) | [Desktop](screenshots/settings-dark.png) |
-| Settings | [320 px](../../docs/stock/2026.11.0/settings-mobile.png) | [320 px](screenshots/settings-mobile.png) |
-| Directory | [Desktop](../../docs/stock/2026.11.0/admin-users.png) | [Desktop](screenshots/admin-users.png) |
-| Directory | [390 px](../../docs/stock/2026.11.0/admin-mobile.png) | [390 px](screenshots/admin-mobile.png) |
-| Overview | [Dark](../../docs/stock/2026.11.0/admin-dashboard.png) | [Dark](screenshots/admin-dashboard.png) |
-| New user wizard | [Dark](../../docs/stock/2026.11.0/admin-wizard.png) | [Dark](screenshots/admin-wizard.png) |
-| Flow diagram | [Light](../../docs/stock/2026.11.0/admin-diagram.png) | [Light](screenshots/admin-diagram.png) |
+| Sign in | [Light](../../docs/stock/2026.11.0/login.webp) | [Light](screenshots/login.webp) |
+| Sign in | [Mobile](../../docs/stock/2026.11.0/login-mobile.webp) | [Mobile](screenshots/login-mobile.webp) |
+| Password | [Dark](../../docs/stock/2026.11.0/password-dark.webp) | [Dark](screenshots/password-dark.webp) |
+| Incorrect password | [Mobile](../../docs/stock/2026.11.0/error-mobile.webp) | [Mobile](screenshots/error-mobile.webp) |
+| MFA choices | [Mobile](../../docs/stock/2026.11.0/mfa.webp) | [Mobile](screenshots/mfa.webp) |
+| Applications | [Desktop](../../docs/stock/2026.11.0/library.webp) | [Desktop](screenshots/library.webp) |
+| Applications | [Mobile](../../docs/stock/2026.11.0/library-mobile.webp) | [Mobile](screenshots/library-mobile.webp) |
+| Settings | [Desktop](../../docs/stock/2026.11.0/settings-dark.webp) | [Desktop](screenshots/settings-dark.webp) |
+| Settings | [390 px](../../docs/stock/2026.11.0/settings-mobile.webp) | [390 px](screenshots/settings-mobile.webp) |
+| Directory | [Desktop](../../docs/stock/2026.11.0/admin-users.webp) | [Desktop](screenshots/admin-users.webp) |
+| Directory | [390 px](../../docs/stock/2026.11.0/admin-mobile.webp) | [390 px](screenshots/admin-mobile.webp) |
+| Overview | [Dark](../../docs/stock/2026.11.0/admin-dashboard.webp) | [Dark](screenshots/admin-dashboard.webp) |
+| New user wizard | [Dark](../../docs/stock/2026.11.0/admin-wizard.webp) | [Dark](screenshots/admin-wizard.webp) |
+| Flow diagram | [Light](../../docs/stock/2026.11.0/admin-diagram.webp) | [Light](screenshots/admin-diagram.webp) |
 
-![Admin directory and user actions](screenshots/admin-users.png)
+![Admin directory and user actions](screenshots/admin-users.webp)
 
 ## Support and limitations
 

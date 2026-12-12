@@ -46,7 +46,8 @@
       </select>
     </label>
     <nav aria-label="Screenshot group">
-      <button aria-pressed="true" aria-controls="login">Sign in &amp; MFA</button>
+      <button aria-pressed="true" aria-controls="login">Sign in</button>
+      <button aria-pressed="false" aria-controls="mfa">MFA</button>
       <button aria-pressed="false" aria-controls="password">Password</button>
       <button aria-pressed="false" aria-controls="apps">App library</button>
       <button aria-pressed="false" aria-controls="settings">Settings</button>
@@ -56,32 +57,36 @@
       <button aria-pressed="false" aria-controls="diagram">Flow diagram</button>
     </nav>
     <section class="pair" id="login">
-      <img src="../themes/liquid-glass/screenshots/login.png" alt="Desktop sign-in in light mode">
-      <img src="../themes/liquid-glass/screenshots/mfa.png" alt="Mobile verification method picker">
+      <img src="../themes/liquid-glass/screenshots/login.webp" alt="Desktop sign-in in light mode">
+      <img src="../themes/liquid-glass/screenshots/login-mobile.webp" alt="Mobile sign-in in light mode">
+    </section>
+    <section id="mfa" hidden>
+      <img src="../themes/liquid-glass/screenshots/mfa.webp" style="max-width:390px;margin:auto" alt="Mobile verification method picker">
     </section>
     <section class="pair" id="password" hidden>
-      <img src="../themes/liquid-glass/screenshots/password-dark.png" alt="Desktop password challenge in dark mode">
-      <img src="../themes/liquid-glass/screenshots/error-mobile.png" alt="Password validation feedback on a phone">
+      <img src="../themes/liquid-glass/screenshots/password-dark.webp" alt="Desktop password challenge in dark mode">
+      <img src="../themes/liquid-glass/screenshots/error-mobile.webp" alt="Password validation feedback on a phone">
     </section>
-    <section id="apps" hidden>
-      <img src="../themes/liquid-glass/screenshots/library.png" alt="App library with six apps in two groups">
+    <section class="pair" id="apps" hidden>
+      <img src="../themes/liquid-glass/screenshots/library.webp" alt="App library with ten apps in two groups">
+      <img src="../themes/liquid-glass/screenshots/library-mobile.webp" alt="Mobile application list in dark mode">
     </section>
     <section class="pair" id="settings" hidden>
-      <img src="../themes/liquid-glass/screenshots/settings-dark.png" alt="Desktop profile form with vertical navigation">
-      <img src="../themes/liquid-glass/screenshots/settings-mobile.png" alt="320 pixel profile form with centered navigation labels">
+      <img src="../themes/liquid-glass/screenshots/settings-dark.webp" alt="Desktop profile form with vertical navigation">
+      <img src="../themes/liquid-glass/screenshots/settings-mobile.webp" alt="Profile form and navigation on a 390 pixel phone">
     </section>
     <section class="pair" id="users" hidden>
-      <img src="../themes/liquid-glass/screenshots/admin-users.png" alt="Admin user directory with the selected path in the sidebar">
-      <img src="../themes/liquid-glass/screenshots/admin-mobile.png" alt="User search and scrollable table in dark mode on a phone">
+      <img src="../themes/liquid-glass/screenshots/admin-users.webp" alt="Admin user directory with the selected path in the sidebar">
+      <img src="../themes/liquid-glass/screenshots/admin-mobile.webp" alt="User search and scrollable table in dark mode on a phone">
     </section>
     <section id="overview" hidden>
-      <img src="../themes/liquid-glass/screenshots/admin-dashboard.png" alt="Dark dashboard with system status, events and a login chart">
+      <img src="../themes/liquid-glass/screenshots/admin-dashboard.webp" alt="Dark dashboard with system status, events and a login chart">
     </section>
     <section id="wizard" hidden>
-      <img src="../themes/liquid-glass/screenshots/admin-wizard.png" alt="First step in the user creation wizard with three account types">
+      <img src="../themes/liquid-glass/screenshots/admin-wizard.webp" alt="First step in the user creation wizard with three account types">
     </section>
     <section id="diagram" hidden>
-      <img src="../themes/liquid-glass/screenshots/admin-diagram.png" alt="Flow diagram with editable identification and password stages">
+      <img src="../themes/liquid-glass/screenshots/admin-diagram.webp" alt="Flow diagram with editable identification and password stages">
     </section>
   </main>
   <script>

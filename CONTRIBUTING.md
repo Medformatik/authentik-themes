@@ -9,7 +9,7 @@ A theme lives under `themes/<id>/`. The build discovers each folder from its `th
 | `themes/<id>/` | Theme metadata, generator, assets, design tokens, CSS, screenshots, documentation and visual assertions |
 | [shared/authentik.js](shared/authentik.js) | Interface selection, safe mode and CSS containers across shadow roots |
 | [shared/contrast.js](shared/contrast.js) | Contrast ratios for opaque hex and computed RGB colors |
-| [builder/](builder/) | Shared configurator, preview examples, gallery, controls and offline packaging |
+| [builder/](builder/) | Shared configurator, captured layouts, gallery, controls and offline packaging |
 | [scripts/](scripts/) | Discovery, command-line options, preset ownership and output checks |
 | [tests/](tests/) | Release assets, example API responses, shared browser and screenshot helpers |
 | [docs/stock/](docs/stock/) | Original screenshots by authentik release |
@@ -67,9 +67,17 @@ Use [Brand CSS](https://docs.goauthentik.io/customize/branding/) without imports
 
 Set `builder` to a unique HTML filename to opt in. Each filename is a compatibility entry point into the same [app](builder/app.js). Its initial theme comes from the filename unless a shared link provides one. The [packager](builder/bundle.mjs) imports the same generator as the CLI, embeds the design assets and merges the license notices. Keep the generator browser-compatible. Export `defaultSeed` and support the shared export options. Add design-specific swatches, artwork and optional controls to the shared UI as needed.
 
-Provide the captures listed in [the gallery manifest](builder/bundle.mjs) under `themes/<id>/screenshots/`, with matching original images under `docs/stock/<authentik version>/`. The online app loads images as needed. Each offline download embeds the same PNGs. Changes to a design or a capture require rebuilding both offline entry points.
+All designs in the configurator use the same pinned authentik version. Provide the captures listed in [the gallery manifest](builder/screens.mjs) under `themes/<id>/screenshots/`, with matching original images under `docs/stock/<authentik version>/`. The online app loads images as needed. Each offline download embeds the same 2× WebP images. Changes to a design or a capture require rebuilding both offline entry points.
 
 Run `npm run build` and `npm run test:builder`. This checks the generated downloads, sharing, gallery, clipboard fallback, interface combinations and preview layout. To repeat the suite in another installed engine, run `node tests/builder.mjs webkit` or `node tests/builder.mjs firefox` after packaging. Review the configurator screenshots in `.cache/config-*.png` before updating documentation.
+
+### Refresh the preview and gallery
+
+Install the matching Chromium headless shell with `npx playwright-core install chromium --only-shell` if needed. The [release harness](tests/assets.mjs) verifies and caches the pinned public frontend. [Sample data](tests/showcase.mjs) and [scene setup](scripts/scenes.mjs) are shared by the preview and gallery. Use fictional data only.
+
+1. When updating the frontend or sample layouts, run `npm run capture:preview`. Inspect the scriptless component trees, styles, icons and [license notices](builder/captures/). The capture script removes active forms and external dependencies, deduplicates styles and writes a gzip archive. The browser restores the shadow roots inside an inert sandbox and applies the generated CSS.
+2. Run `npm run capture:gallery` with current `dist/*-all.css` files. For a subset use `npm run capture:gallery -- login login-mobile`, or set `DESIGN=liquid-glass` to limit the run to one design. The gallery images are separate from the PNG regression baselines. Review the stock and themed results together.
+3. Run `npm run build` and `npm run verify`. The latter includes `npm run test:preview`, which compares both designs with fresh Chromium renders at desktop and phone sizes. Differences over 22 in any RGB channel count as changed pixels. More than 1% fails the comparison. Inspect failed pairs under `.cache/`.
 
 ### GitHub Pages
 
