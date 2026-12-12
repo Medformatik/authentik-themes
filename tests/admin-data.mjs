@@ -1,3 +1,5 @@
+import { version } from './release.mjs'
+
 // Synthetic responses for the pinned admin entrypoint. No live service or credentials.
 export function admin(url, { list, brand, user, apps }) {
   const p = url.pathname.replace('/api/v3/', '')
@@ -36,9 +38,9 @@ export function admin(url, { list, brand, user, apps }) {
   if (p === 'core/brands/brand/') return { ...brand, brand_uuid: 'brand', default: true }
   if (p === 'admin/version/')
     return {
-      version_current: '2026.11.0',
-      version_latest: { valid: true, version: '2026.11.0' },
-      build: '2026.11.0',
+      version_current: version,
+      version_latest: { valid: true, version: version },
+      build: version,
       outdated: false,
     }
   if (p === 'admin/system/')
@@ -46,10 +48,9 @@ export function admin(url, { list, brand, user, apps }) {
       http_is_secure: true,
       server_time: new Date().toISOString(),
       embedded_outpost_disabled: true,
-      runtime: { authentik_version: '2026.11.0' },
+      runtime: { authentik_version: version },
     }
-  if (p === 'tasks/workers/')
-    return [{ worker_id: 'worker', version: '2026.11.0', version_matching: true }]
+  if (p === 'tasks/workers/') return [{ worker_id: 'worker', version: version, version_matching: true }]
   if (p === 'events/events/volume/')
     return Array.from({ length: 42 }, (_, i) =>
       ['login', 'authorize_application'].map((action, j) => ({

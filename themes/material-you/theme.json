@@ -1,0 +1,12 @@
+{
+  "id": "material-you",
+  "name": "Material You",
+  "version": "1.0.0",
+  "authentik": "2026.11.0",
+  "presets": {
+    "material-you.css": ["flow", "user"],
+    "material-you-all.css": ["flow", "user", "admin"],
+    "material-you-admin.css": ["admin"]
+  },
+  "builder": "theme-builder.html"
+}

@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { join, resolve, sep } from 'node:path'
 import { dir } from './assets.mjs'
+import { version } from './release.mjs'
 
 const origin = 'https://theme.test'
-const version = '2026.11.0'
 const logo = '/static/dist/assets/icons/icon_left_brand.svg'
 const avatar = '/static/dist/assets/icons/icon.svg'
 const identity = { pending_user: 'alex@example.org', pending_user_avatar: '/avatar.svg' }
@@ -204,7 +204,7 @@ function shell(kind, brand, config, dark, lang, layout) {
   const mode = dark ? 'dark' : 'light'
   return `<!doctype html><html lang="${lang}" data-theme="${mode}" data-theme-choice="${mode}" class="${dark ? 'pf-theme-dark' : ''}">
   <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="ak-locale" content="${lang}"><meta name="ak-version-family" content="2026.11">
+  <meta name="ak-locale" content="${lang}"><meta name="ak-version-family" content="${version.split('.').slice(0, 2).join('.')}">
   <meta name="ak-build" content="${version}"><meta name="ak-base-url" content="${origin}/"><meta name="ak-base-url-rel" content="/">
   ${flow ? '<meta name="ak-flow-layout" content="' + layout + '">' : ''}
   <script id="ak-config" type="application/json">${escape(JSON.stringify(config))}</script>

@@ -1,17 +1,18 @@
 import assert from 'node:assert/strict'
-import { readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { chromium, firefox, webkit } from 'playwright-core'
-import { PNG } from 'pngjs'
-import { render, flows } from './frontend.mjs'
-import { getGenerator, readAssets } from '../scripts/load.mjs'
+import { style, screenshot } from '../../../tests/visual.mjs'
+import { render, flows } from '../../../tests/frontend.mjs'
+import { loadTheme } from '../../../scripts/load.mjs'
 
 const css = readFileSync('dist/material-you-all.css', 'utf8')
-const { createTheme, scheme } = await getGenerator()
-const teal = createTheme({ seed: '#006a60', font: false, backdrop: false }, readAssets())
+const {
+  generator: { createTheme, scheme },
+  assets,
+} = await loadTheme('material-you')
+const teal = createTheme({ seed: '#006a60', font: false, backdrop: false }, assets)
 const engine = process.env.ENGINE || 'chromium'
 const browser = await { chromium, firefox, webkit }[engine].launch()
-const style = (loc, prop) =>
-  loc.evaluate((el, p) => getComputedStyle(el).getPropertyValue(p).trim(), prop)
 const stock = process.argv.includes('--stock')
 const update = process.argv.includes('--update')
 const selected = process.argv.slice(2).filter((s) => !s.startsWith('--'))
@@ -38,24 +39,7 @@ const cases = [
   ['login', { forcedColors: 'active', width: 390, height: 720 }],
 ]
 
-async function capture(page, name) {
-  if (!name || engine !== 'chromium') return
-  const path = 'docs/screens/' + (stock ? 'stock-' : '') + name + '.png'
-  const image = await page.screenshot({ animations: 'disabled', caret: 'hide' })
-  if (update) return writeFileSync(path, image)
-  if (!existsSync(path)) throw new Error('Missing reference ' + path)
-  const a = PNG.sync.read(readFileSync(path))
-  const b = PNG.sync.read(image)
-  assert.deepEqual([a.width, a.height], [b.width, b.height])
-  let changed = 0
-  for (let i = 0; i < a.data.length; i += 4) {
-    if ([0, 1, 2].some((j) => Math.abs(a.data[i + j] - b.data[i + j]) > 22)) changed++
-  }
-  if (changed / (a.width * a.height) > 0.01) {
-    writeFileSync('.cache/' + name + '-actual.png', image)
-    assert.fail(name + ' changed in ' + changed + ' pixels. Inspect .cache/' + name + '-actual.png')
-  }
-}
+const capture = (page, name) => screenshot(page, name, { theme: 'material-you', engine, stock, update })
 
 async function verify(page, screen, options) {
   const first = (s) => page.locator(s).first()
@@ -279,23 +263,26 @@ async function isolation() {
   await page.setContent(
     '<ak-interface-admin></ak-interface-admin><ak-flow-executor></ak-flow-executor>',
   )
-  const comparison = await page.evaluate((text) => {
-    const host = document.querySelector('ak-interface-admin')
-    const root = host.attachShadow({ mode: 'open' })
-    root.innerHTML = '<button class="pf-c-button pf-m-primary">Save</button>'
-    const button = root.querySelector('button')
-    const read = () =>
-      [...getComputedStyle(button)].map((key) => getComputedStyle(button).getPropertyValue(key))
-    const before = read()
-    const sheet = new CSSStyleSheet()
-    sheet.replaceSync(text)
-    document.adoptedStyleSheets = [sheet]
-    root.adoptedStyleSheets = [sheet]
-    return [
-      JSON.stringify(before) === JSON.stringify(read()),
-      getComputedStyle(host).getPropertyValue('--m3-primary'),
-    ]
-  }, readFileSync('dist/material-you.css', 'utf8'))
+  const comparison = await page.evaluate(
+    (text) => {
+      const host = document.querySelector('ak-interface-admin')
+      const root = host.attachShadow({ mode: 'open' })
+      root.innerHTML = '<button class="pf-c-button pf-m-primary">Save</button>'
+      const button = root.querySelector('button')
+      const read = () =>
+        [...getComputedStyle(button)].map((key) => getComputedStyle(button).getPropertyValue(key))
+      const before = read()
+      const sheet = new CSSStyleSheet()
+      sheet.replaceSync(text)
+      document.adoptedStyleSheets = [sheet]
+      root.adoptedStyleSheets = [sheet]
+      return [
+        JSON.stringify(before) === JSON.stringify(read()),
+        getComputedStyle(host).getPropertyValue('--m3-primary'),
+      ]
+    },
+    readFileSync('dist/material-you.css', 'utf8'),
+  )
   assert.deepEqual(comparison, [true, ''])
   await page.close()
   console.log('PASS admin isolation fixture')

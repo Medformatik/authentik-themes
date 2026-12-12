@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { chromium, firefox, webkit } from 'playwright-core'
-import { admin } from './admin-data.mjs'
-import { render } from './frontend.mjs'
+import { admin } from '../../../tests/admin-data.mjs'
+import { render } from '../../../tests/frontend.mjs'
+import { style, checkContrast, screenshot } from '../../../tests/visual.mjs'
 
 const engine = process.env.ENGINE || 'chromium'
 const stock = process.argv.includes('--stock')
@@ -34,33 +35,6 @@ const cases = [
   ['narrow', 'core/providers', 'ak-provider-list tbody tr', { width: 360, height: 740, dark: true }],
   ['diagram', 'flow/flows/example', 'ak-flow-diagram g.node', { shot: true }],
 ]
-const style = (loc, key) =>
-  loc.evaluate((el, k) => getComputedStyle(el).getPropertyValue(k).trim(), key)
-// Validate the colors actually paired across nested controls and their enclosing surface.
-async function checkContrast(surface, foreground, prop = 'background-color') {
-  await surface.evaluate(async (el) => {
-    // Measure the settled state after a palette change, including upstream transitions.
-    await Promise.allSettled(
-      el
-        .getAnimations()
-        .filter((a) => a instanceof CSSTransition)
-        .map((a) => a.finished),
-    )
-  })
-  const luminance = (rgb) => {
-    assert.match(rgb, /^rgb\(/, 'expected opaque computed color')
-    const [r, g, b] = rgb
-      .match(/\d+/g)
-      .map((s) => Number(s) / 255)
-      .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
-  }
-  const bg = await style(surface, prop)
-  const fg = await style(foreground, 'color')
-  const [a, b] = [bg, fg].map(luminance)
-  const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
-  assert.ok(ratio >= 4.5, 'low contrast ' + fg + ' on ' + bg + ' ratio ' + ratio)
-}
 for (const name of selected)
   assert.ok(
     cases.some(([id]) => id === name),
@@ -82,11 +56,6 @@ try {
     const by = (role, label) => page.getByRole(role, { name: label, exact: true }).first()
     const click = (label) => by('button', label).click()
     page.setDefaultTimeout(5200)
-    async function snapshot() {
-      if (!options.shot || engine !== 'chromium') return
-      const path = 'docs/screens/' + (stock ? 'stock-' : '') + 'admin-' + name + '.png'
-      if (capture) await page.screenshot({ path, animations: 'disabled', caret: 'hide' })
-    }
     try {
       await first(target).waitFor({ state: 'visible', timeout: 11500 })
       await page.waitForLoadState('networkidle', { timeout: 8500 })
@@ -97,7 +66,14 @@ try {
           name === 'wizard' ? 'ak-wizard input[type=radio]' : 'ak-wizard [role=option]',
         ).waitFor()
       }
-      await snapshot()
+      if (options.shot)
+        await screenshot(page, 'admin-' + name, {
+          theme: 'material-you',
+          engine,
+          stock,
+          update: capture,
+          compare: false,
+        })
       assert.deepEqual(problems, [])
       if (stock) {
         console.log('PASS stock', name)

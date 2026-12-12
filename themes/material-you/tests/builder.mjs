@@ -3,13 +3,19 @@ import { mkdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright-core'
-import { getGenerator, readAssets } from '../scripts/load.mjs'
+import { loadTheme } from '../../../scripts/load.mjs'
 
 const file = resolve('dist/theme-builder.html')
 const html = readFileSync(file, 'utf8')
-assert.ok(html.includes('Apache License') && html.includes('SIL OPEN FONT LICENSE'))
-const { createTheme, scheme } = await getGenerator()
-const assets = readAssets()
+assert.ok(
+  html.includes('MIT License') &&
+    html.includes('Apache License') &&
+    html.includes('SIL OPEN FONT LICENSE'),
+)
+const {
+  generator: { createTheme, scheme },
+  assets,
+} = await loadTheme('material-you')
 const browser = await chromium.launch()
 try {
   const page = await browser.newPage({ offline: true, viewport: { width: 1180, height: 820 } })

@@ -1,18 +1,12 @@
+import { contrastRatio } from '../../../shared/contrast.js'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { getGenerator, readAssets } from '../scripts/load.mjs'
+import { loadTheme } from '../../../scripts/load.mjs'
 
-const { scheme, createTheme } = await getGenerator()
-const assets = readAssets()
-
-function luminance(hex) {
-  const values = hex
-    .slice(1)
-    .match(/../g)
-    .map((pair) => parseInt(pair, 16) / 255)
-  const [r, g, b] = values.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
-}
+const {
+  generator: { createTheme, scheme },
+  assets,
+} = await loadTheme('material-you')
 
 for (const seed of [
   '#6750a4',
@@ -29,9 +23,7 @@ for (const seed of [
       for (const high of [false, true]) {
         const colors = scheme(seed, dark, high)
         const check = (a, b, min = 4.5) => {
-          const x = luminance(colors[a])
-          const y = luminance(colors[b])
-          const ratio = (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
+          const ratio = contrastRatio(colors[a], colors[b])
           assert.ok(ratio >= min, [seed, dark, high, a, b, ratio].join(' '))
         }
         for (const name of ['primary', 'secondary', 'tertiary', 'error']) {

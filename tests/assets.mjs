@@ -10,9 +10,8 @@ import {
 import { pipeline } from 'node:stream/promises'
 import { execFileSync } from 'node:child_process'
 
-// /web/dist layer of ghcr.io/goauthentik/server:2026.11.0, linux/arm64.
-// Only the browser assets are needed. Never start the container.
-const digest = 'ba7cf1a66407380ccf559fd302ddb70d4e3bdf4876418d83aad57c2777a9a876'
+import { digest } from './release.mjs'
+
 export const dir = '.cache/' + digest
 const marker = dir + '/.complete'
 async function get(url, headers = {}) {

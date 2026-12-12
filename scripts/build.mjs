@@ -1,10 +1,14 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { build } from 'esbuild'
-import { getGenerator, readAssets } from './load.mjs'
+import { bundleBuilder } from '../builder/bundle.mjs'
+import { listThemes, loadTheme, readTheme, presetOptions } from './load.mjs'
 
 const { values } = parseArgs({
   options: {
+    theme: { type: 'string' },
+    list: { type: 'boolean' },
+    check: { type: 'boolean' },
     seed: { type: 'string' },
     out: { type: 'string' },
     'system-font': { type: 'boolean' },
@@ -12,58 +16,50 @@ const { values } = parseArgs({
     interfaces: { type: 'string' },
   },
 })
-const { createTheme } = await getGenerator()
-const targets = (values.interfaces ?? 'flow,user').split(',')
-if (targets.some((t) => !['flow', 'user', 'admin'].includes(t))) {
-  throw new Error('Use --interfaces with a comma-separated subset of flow,user,admin')
-}
-const options = {
-  flow: targets.includes('flow'),
-  user: targets.includes('user'),
-  admin: targets.includes('admin'),
-  seed: values.seed,
-  font: !values['system-font'],
-  backdrop: !values['keep-background'],
-}
-const assets = readAssets()
-const css = createTheme(options, assets)
-mkdirSync('dist', { recursive: true })
-const custom = Object.keys(values).length > 0
-const path = values.out ?? (custom ? 'dist/custom.css' : 'dist/material-you.css')
-writeFileSync(path, css)
-console.log(path, Buffer.byteLength(css), 'bytes')
+const { theme: id, list, check, ...custom } = values
+const themes = listThemes()
+const selected = id === undefined ? themes : [readTheme(id)]
+const customizing = Object.keys(custom).length > 0
+if ((list && (check || customizing)) || (check && customizing))
+  throw new Error('Use --list, --check and custom exports separately')
 
-if (!custom) {
-  writeFileSync('dist/material-you-all.css', createTheme({ admin: true }, assets))
-  writeFileSync(
-    'dist/material-you-admin.css',
-    createTheme({ flow: false, user: false, admin: true }, assets),
-  )
-  const bundle = await build({
-    entryPoints: ['src/builder.js'],
-    bundle: true,
-    minify: true,
-    write: false,
-    legalComments: 'inline',
-    define: { __ASSETS__: JSON.stringify(assets) },
-  })
-  const read = (path) => readFileSync(path, 'utf8')
-  const notices = [
-    'Material Color Utilities · Google LLC · bundled and minified',
-    read('node_modules/@material/material-color-utilities/LICENSE'),
-    'Roboto · Latin variable font via Fontsource',
-    assets.license,
-  ]
-    .join('\n')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-  const builder = read('src/builder.html')
-    .replace('/* styles */', () => read('src/builder.css'))
-    .replace('<!-- licenses -->', () => notices)
-    .replace(
-      '<!-- script -->',
-      () => '<script>' + bundle.outputFiles[0].text.replace(/<\/script/gi, '<\\/script') + '</script>',
-    )
-  writeFileSync('dist/theme-builder.html', builder)
-  console.log('dist/theme-builder.html', Buffer.byteLength(builder), 'bytes')
+function output(path, content) {
+  if (check) {
+    if (readFileSync(path, 'utf8') !== content)
+      throw new Error('Stale ' + path + '. Run npm run build.')
+    console.log('Verified', path)
+    return
+  }
+  mkdirSync('dist', { recursive: true })
+  writeFileSync(path, content)
+  console.log(path, Buffer.byteLength(content), 'bytes')
+}
+
+if (list) {
+  for (const t of selected)
+    console.log([t.id, t.name, t.version, 'authentik ' + t.authentik].join(' · '))
+} else if (customizing) {
+  // Keep the original Material You CLI usable without specifying a theme.
+  const theme = readTheme(id ?? 'material-you')
+  const path = custom.out ?? 'dist/custom.css'
+  const reserved = themes.flatMap((t) => Object.keys(t.presets).concat(t.builder ?? []))
+  if (reserved.some((file) => resolve(path) === resolve('dist', file)))
+    throw new Error('That path is reserved for a preset or builder. Choose another --out file.')
+  const targets = custom.interfaces?.split(',') ?? theme.presets[theme.id + '.css']
+  const options = {
+    ...presetOptions(targets),
+    seed: custom.seed,
+    font: !custom['system-font'],
+    backdrop: !custom['keep-background'],
+  }
+  const { generator, assets } = await loadTheme(theme.id)
+  output(path, generator.createTheme(options, assets))
+} else {
+  for (const theme of selected) {
+    const loaded = await loadTheme(theme.id)
+    for (const [file, targets] of Object.entries(theme.presets)) {
+      output('dist/' + file, loaded.generator.createTheme(presetOptions(targets), loaded.assets))
+    }
+    if (theme.builder) output('dist/' + theme.builder, await bundleBuilder(theme, loaded))
+  }
 }

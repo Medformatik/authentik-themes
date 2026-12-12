@@ -1,9 +1,16 @@
-import { createTheme, scheme } from './theme.js'
+import { createTheme, scheme } from '../theme.js'
+import { bindExport } from '../../../builder/export.js'
 
 const assets = __ASSETS__
 const $ = (id) => document.getElementById(id)
 const presets = document.querySelectorAll('[data-seed]')
-let css = ''
+const setExport = bindExport({
+  download: $('download'),
+  copy: $('copy'),
+  manual: $('manual'),
+  status: $('status'),
+  filename: 'material-you.css',
+})
 let dark = false
 let sample = 'flow'
 const samples = document.querySelectorAll('[data-show]')
@@ -36,20 +43,17 @@ function refresh() {
   }
   $('error').hidden = valid
   $('seed').setAttribute('aria-invalid', String(!valid))
-  $('download').disabled = $('copy').disabled = !valid || !selected.length
-  $('manual').hidden = true
-  $('manual').value = ''
-  $('status').textContent = ''
+  setExport('')
   for (const button of presets)
     button.setAttribute('aria-pressed', String(seed === button.dataset.seed))
-  css = ''
   $('size').textContent = ''
   $('preview').hidden = !valid || !selected.length
   if ($('preview').hidden) return
   const font = $('font').checked
   const backdrop = $('backdrop').checked
   $('picker').value = seed
-  css = createTheme({ seed, font, backdrop, ...surfaces }, assets)
+  const css = createTheme({ seed, font, backdrop, ...surfaces }, assets)
+  setExport(css)
   $('size').textContent = (new Blob([css]).size / 1024).toFixed(1) + ' KB'
   $('preview').classList.toggle('arcs', backdrop && sample === 'flow')
   $('preview').classList.toggle('system', !font)
@@ -90,25 +94,4 @@ for (const mode of ['light', 'dark'])
     dark = mode === 'dark'
     refresh()
   })
-$('download').addEventListener('click', () => {
-  const link = document.createElement('a')
-  link.download = 'material-you.css'
-  link.href = URL.createObjectURL(new Blob([css], { type: 'text/css' }))
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(link.href), 5000)
-})
-$('copy').addEventListener('click', async () => {
-  const requested = css
-  try {
-    await navigator.clipboard.writeText(requested)
-    if (css === requested) $('status').textContent = 'CSS copied'
-  } catch {
-    if (css !== requested) return
-    $('status').textContent = 'Copy the selected CSS below.'
-    $('manual').value = css
-    $('manual').hidden = false
-    $('manual').focus()
-    $('manual').select()
-  }
-})
 refresh()
