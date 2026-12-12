@@ -14,7 +14,11 @@
     "test:builder": "node themes/material-you/tests/builder.mjs",
     "test:browser": "node themes/material-you/tests/browser.mjs",
     "test:admin": "node themes/material-you/tests/admin.mjs",
-    "verify": "npm run check && npm run test:builder && npm run test:browser && npm run test:browser -- --stock && npm run test:admin"
+    "test:glass:builder": "node themes/liquid-glass/tests/builder.mjs",
+    "test:glass:browser": "node themes/liquid-glass/tests/browser.mjs",
+    "test:glass:admin": "node themes/liquid-glass/tests/admin.mjs",
+    "test:glass": "npm run test:glass:builder && npm run test:glass:browser && npm run test:glass:admin",
+    "verify": "npm run check && npm run test:builder && npm run test:browser && npm run test:browser -- --stock && npm run test:admin && npm run test:glass"
   },
   "devDependencies": {
     "@fontsource-variable/roboto": "5.3.1",
