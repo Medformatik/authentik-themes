@@ -1,6 +1,6 @@
 # Adding a theme
 
-A theme lives under `themes/<id>/`. The build discovers each folder from its `theme.json`. Use a short lowercase ID with optional hyphens. [Material You](themes/material-you/) is the working example.
+A theme lives under `themes/<id>/`. The build discovers each folder from its `theme.json`. Use a short lowercase ID with optional hyphens. See [Liquid Glass](themes/liquid-glass/) for a system-font design with embedded artwork and [Material You](themes/material-you/) for a bundled font and generated palette.
 
 ## What belongs where
 
@@ -42,7 +42,7 @@ Use a default preset named `<id>.css`. Output filenames are unique across the co
 
 Export `readAssets()` from `assets.mjs`. Return `{ assets, notices }` with serializable CSS strings, embedded assets and an array of third-party notice strings. Resolve files relative to the module with `new URL('./styles/flow.css', import.meta.url)`. The loader adds `projectLicense` and `authentik` to the assets. The loader runs in Node, while the generator also needs to run in a browser if the theme has an offline builder.
 
-Export `createTheme(options, assets)` from `theme.js`. Set sensible defaults for all interfaces. The CLI passes `flow`, `user` and `admin` as booleans. Custom builds can also pass `seed`, `font` and `backdrop`. Keep any design-specific color algorithm and defaults local.
+Export `createTheme(options, assets)` from `theme.js`. Set sensible defaults for all interfaces. The CLI passes `flow`, `user` and `admin` as booleans. Custom builds can also pass `seed`, `font` and `backdrop`. A design that supports the optional integer `--tint` argument exports `defaultTint` and validates the range in its own generator. Keep design-specific color algorithms and defaults local.
 
 ```js
 import { interfaceScopes, scopedRules, stylesheet } from '../../shared/authentik.js'
@@ -76,7 +76,7 @@ npm run build -- --theme example --interfaces flow,admin --out dist/custom.css
 npm run check
 ```
 
-Add unit tests under `themes/<id>/tests/*.test.mjs`. The shared suite discovers these automatically. The [frontend harness](tests/frontend.mjs) loads the pinned release with synthetic data. Use [visual helpers](tests/visual.mjs) for computed contrast, screenshot capture and comparisons. Add the design's browser commands to the serial verification script in [package.json](package.json). Keep design-specific geometry and color expectations in its own tests.
+Add unit tests under `themes/<id>/tests/*.test.mjs`. The shared suite discovers these automatically. The [frontend harness](tests/frontend.mjs) loads the pinned release with synthetic data. If the same interactions apply, run the shared [flow and personal page](tests/browser.mjs) and [admin](tests/admin.mjs) suites with a [design configuration](themes/liquid-glass/tests/design.mjs). These suites expect a shared set of test roles, including primary colors, a filled button and a diagram node. Use [visual helpers](tests/visual.mjs) for computed contrast, screenshot capture and comparisons. Add the design's browser commands to the serial verification script in [package.json](package.json). Keep design-specific geometry and color expectations in its own tests.
 
 Check light and dark modes, increased contrast, keyboard focus, reduced motion and narrow screens. Verify unselected interfaces and safe mode remain unchanged. Review screenshot changes before updating baselines. When upgrading authentik, review the web layer digest, template, API responses and supported versions together.
 
