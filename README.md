@@ -48,6 +48,19 @@ Browser-owned passkey prompts, embedded third-party challenges, email messages, 
 
 On the 2026.11.0 library view toggle, pressing Enter in local Chromium produced two clicks and left the view unchanged in both the original and themed screens. Use Space or a pointer to switch views. See the [upstream key handler](https://github.com/goauthentik/authentik/blob/0973e7e14c9c021f68d9bd30abea6dceb076a70a/web/src/user/LibraryPage/ak-library-impl.ts#L337-L353). This stylesheet leaves the handler intact.
 
+## Local verification
+
+The macOS build used Node 24.22.2 and Playwright 1.65.2. The two generated files matched byte for byte across repeat builds. The results below come from the pinned frontend running against synthetic data.
+
+| Check | Result |
+| --- | --- |
+| Generator | 10 passed, including eight seeds across both modes and contrast levels |
+| Offline builder | Passed invalid input, light and dark previews, clipboard fallback and all four font and background combinations |
+| Chromium | 20 themed scenarios, seven stock comparisons and one isolated admin fixture passed |
+| Firefox and WebKit | Each passed 11 themed scenarios and one isolated admin fixture |
+
+The regressions include the text position inside selected and unselected navigation pills, QR bounds with a long issuer and email, first-time MFA choices without icons, list rows with reduced motion and a mobile consent confirmation that was opened and cancelled. A full Admin session, external identity providers, actual devices, a running authentik backend and hosted CI were outside this run.
+
 ## Rebuild and verify
 
 Use Node.js 22 or newer and npm in the project root. Opening the prebuilt HTML or using the prebuilt CSS requires neither.
