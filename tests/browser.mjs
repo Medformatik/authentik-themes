@@ -1,0 +1,162 @@
+import assert from 'node:assert/strict'
+import { readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { chromium, firefox, webkit } from 'playwright-core'
+import { PNG } from 'pngjs'
+import { render, flows } from './frontend.mjs'
+
+const css = readFileSync('dist/material-you.css','utf8')
+const engine = process.env.ENGINE || 'chromium'
+const browser = await ({chromium,firefox,webkit})[engine].launch()
+const style = (loc, prop) => loc.evaluate((el,p)=>getComputedStyle(el).getPropertyValue(p).trim(),prop)
+const stock = process.argv.includes('--stock')
+const update = process.argv.includes('--update')
+const selected = process.argv.slice(2).filter(s=>!s.startsWith('--'))
+const cases = [
+  ['login', {shot:'login'}], ['password',{dark:true,shot:'password-dark'}],
+  ['combined',{width:320,height:580,lang:'de'}], ['error',{width:390,height:740,dark:true,shot:'error-mobile'}],
+  ['code',{contrast:'more'}], ['mfa',{width:360,height:740,shot:'mfa'}],
+  ['enrollment',{width:360,height:610}], ['recovery',{width:740,height:360}],
+  ['consent',{dark:true}], ['deny',{}], ['login',{layout:'sidebar_left',width:1280}],
+  ['library',{shot:'library'}], ['library',{dark:true,width:360,height:740}],
+  ['settings',{dark:true,shot:'settings-dark'}], ['settings',{width:360,height:720}],
+  ['login',{motion:'reduce',width:320,height:520}]
+]
+
+async function capture(page, name) {
+  if (!name || engine!=='chromium') return
+  const path = 'docs/screens/'+ (stock?'stock-':'')+ name + '.png'
+  const image = await page.screenshot({ animations:'disabled',caret:'hide' })
+  if(update) return writeFileSync(path,image)
+  if(!existsSync(path))throw new Error('Missing reference '+path)
+  const a = PNG.sync.read(readFileSync(path))
+  const b = PNG.sync.read(image)
+  assert.deepEqual([a.width,a.height],[b.width,b.height])
+  let changed=0
+  for(let i=0;i<a.data.length;i+=4) {
+    if([0,1,2].some(j=>Math.abs(a.data[i+j]-b.data[i+j])>22)) changed++
+  }
+  if(changed/(a.width*a.height)>.01){
+    writeFileSync('.cache/'+name+'-actual.png',image)
+    assert.fail(name+' changed in '+changed+' pixels. Inspect .cache/'+name+'-actual.png')
+  }
+}
+
+async function verify(page, screen, options) {
+  const first = s=>page.locator(s).first()
+  const flow = flows[screen]
+  const target = flow ? flow[1].component : screen==='library'?'[part="card"]':'ak-user-stage-prompt'
+  await first(target).waitFor({state:'visible', timeout:9000})
+  await page.evaluate(()=>document.fonts.ready)
+  await page.waitForLoadState('networkidle',{timeout:6000})
+  if (stock) return capture(page,options.shot)
+  const width=page.viewportSize().width
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1),'document overflow')
+  for(const item of await page.locator('input.pf-c-form-control:visible, .pf-c-button:visible, .pf-c-login__main, [part="card"]').all()) {
+    const rect=await item.boundingBox()
+    if(rect && rect.width>2) assert.ok(rect.x>=-1 && rect.x+rect.width<=width+1,
+      'out of bounds '+await item.evaluate(e=>e.outerHTML.slice(0,100))+' '+JSON.stringify(rect))
+  }
+  if (flow) {
+    const main=first('.pf-c-login__main')
+    assert.equal(await style(main,'border-top-left-radius'), '28px')
+    const action = first('.pf-c-button.pf-m-primary')
+    if (await action.count()) {
+      assert.ok(parseFloat(await style(action,'border-top-left-radius'))>=24)
+      assert.ok((await action.boundingBox()).height>=48)
+      const result = await action.evaluate(el=>{
+        const color = name => {
+          const value = getComputedStyle(el).getPropertyValue('--m3-'+name).trim()
+          return 'rgb('+value.slice(1).match(/../g).map(s=>parseInt(s,16)).join(', ')+')'
+        }
+        const s=getComputedStyle(el)
+        return [s.backgroundColor===color('primary'),s.color===color('on-primary')]
+      })
+      assert.deepEqual(result,[true,true],'primary role pair')
+    }
+    assert.ok(await page.getByText('Powered by authentik').isVisible())
+    if(screen==='combined'){
+      assert.ok(await first('.source-button').isVisible())
+      assert.ok(await first('a[data-ouia-component-id="passwordless"]').isVisible())
+    }
+    if(screen==='mfa')assert.equal(await page.locator('.authenticator-button').count(),3)
+    if(screen==='code')assert.equal(await first('[name=code]').getAttribute('autocomplete'),'one-time-code')
+    if(screen==='consent')assert.equal(await page.locator('#permissions li').count(),2)
+    if(screen==='error')assert.ok(await page.getByText('Please check your password',{exact:false}).isVisible())
+    if(screen==='enrollment')assert.equal(await page.locator('input:visible').count(),3)
+    if(options.motion==='reduce')assert.equal(await style(action,'transition-duration'),'0s')
+    await capture(page,options.shot)
+    if(screen==='password'){
+      const input=first('input[type=password]')
+      assert.ok((await input.boundingBox()).height>=50)
+      const eye=first('ak-flow-input-password button')
+      await eye.click()
+      assert.equal(await first('ak-flow-input-password input').getAttribute('type'),'text')
+      await eye.click()
+      assert.ok(await input.isVisible())
+    }
+    if(screen==='login'){
+      const input=first('input[name=uidField]')
+      await input.focus()
+      assert.ok((await input.boundingBox()).height>=56)
+      await page.keyboard.press('Tab')
+      const focus = first(':focus-visible.pf-c-button')
+      await focus.waitFor({timeout:2000})
+      assert.ok(parseFloat(await style(focus,'outline-width'))>=2)
+    }
+  } else if(screen==='library'){
+    const cards = page.locator('[part="card"]')
+    assert.equal(await cards.count(),6)
+    assert.equal(await style(cards.first(),'border-radius'),'12px')
+    const search=first('input[name=application-search]')
+    assert.ok((await search.boundingBox()).height>=52)
+    await capture(page,options.shot)
+    await search.fill('Calendar')
+    await cards.nth(1).waitFor({state:'hidden',timeout:3000})
+    assert.equal(await cards.count(),1)
+  } else {
+    assert.equal(await style(first('.pf-c-card'),'border-radius'),'12px')
+    await capture(page,options.shot)
+    const tab=page.getByRole('tab',{name:'Credentials'})
+    await tab.click({timeout:3000})
+    await page.getByText('MFA Devices',{exact:true}).first().waitFor({timeout:3000})
+  }
+}
+
+async function isolation() {
+  const page=await browser.newPage()
+  await page.setContent('<ak-interface-admin></ak-interface-admin><ak-flow-executor></ak-flow-executor>')
+  const comparison=await page.evaluate(text=>{
+    const host=document.querySelector('ak-interface-admin')
+    const root=host.attachShadow({mode:'open'})
+    root.innerHTML='<button class="pf-c-button pf-m-primary">Save</button>'
+    const button=root.querySelector('button')
+    const read=()=>[...getComputedStyle(button)].map(key=>getComputedStyle(button).getPropertyValue(key))
+    const before=read()
+    const sheet=new CSSStyleSheet()
+    sheet.replaceSync(text)
+    document.adoptedStyleSheets=[sheet]
+    root.adoptedStyleSheets=[sheet]
+    return [JSON.stringify(before)===JSON.stringify(read()),getComputedStyle(host).getPropertyValue('--m3-primary')]
+  },css)
+  assert.deepEqual(comparison,[true,''])
+  await page.close()
+  console.log('PASS admin isolation fixture')
+}
+
+try {
+  if(!stock)await isolation()
+  for (const [screen,options] of cases){
+    if(selected.length && !selected.includes(screen))continue
+    if(stock && !options.shot)continue
+    const {page,problems}=await render(browser,screen,{css:stock?'':css,...options})
+    try{
+      await verify(page,screen,options)
+      assert.deepEqual(problems,[])
+      console.log('PASS',screen,options)
+    }catch(error){
+      console.error(screen,options,problems.slice(0,2))
+      await page.screenshot({path:'.cache/failure.png',fullPage:true})
+      throw error
+    }finally{await page.close()}
+  }
+} finally { await browser.close() }
