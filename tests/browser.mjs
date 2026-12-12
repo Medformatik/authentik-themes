@@ -5,7 +5,7 @@ import { PNG } from 'pngjs'
 import { render, flows } from './frontend.mjs'
 import { getGenerator, readAssets } from '../scripts/load.mjs'
 
-const css = readFileSync('dist/material-you.css', 'utf8')
+const css = readFileSync('dist/material-you-all.css', 'utf8')
 const { createTheme, scheme } = await getGenerator()
 const teal = createTheme({ seed: '#006a60', font: false, backdrop: false }, readAssets())
 const engine = process.env.ENGINE || 'chromium'
@@ -295,7 +295,7 @@ async function isolation() {
       JSON.stringify(before) === JSON.stringify(read()),
       getComputedStyle(host).getPropertyValue('--m3-primary'),
     ]
-  }, css)
+  }, readFileSync('dist/material-you.css', 'utf8'))
   assert.deepEqual(comparison, [true, ''])
   await page.close()
   console.log('PASS admin isolation fixture')

@@ -149,7 +149,9 @@ try {
           await first('.pf-c-drawer__panel:visible').waitFor()
           await click('Toggle notifications drawer')
           await by('button', 'New User').focus()
-          await page.keyboard.press('Tab')
+          await page.keyboard.press(
+            engine === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab',
+          )
           await first('button:focus-visible').waitFor()
           assert.ok(parseFloat(await style(first('button:focus-visible'), 'outline-width')) >= 2)
           await click('Open Command Palette')
