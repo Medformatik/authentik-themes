@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { readFileSync, mkdtempSync, rmSync } from 'node:fs'
+import {
+  cpSync,
+  linkSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
@@ -16,7 +25,9 @@ const cli = (...args) =>
 test('discover themes without importing a design or choosing a path from CLI input', () => {
   const themes = listThemes()
   assert.ok(themes.some((t) => t.id === 'material-you'))
-  assert.match(cli('--list'), /material-you.*Material You.*1\.0\.0.*2026\.11\.0/)
+  const listing = cli('--list')
+  for (const t of themes)
+    assert.ok(listing.includes([t.id, t.name, t.version, 'authentik ' + t.authentik].join(' · ')))
   for (const id of ['../material-you', 'not-a-theme', '']) {
     assert.throws(() => readTheme(id), /Unknown theme/)
     assert.throws(() => cli('--theme', id), /Unknown theme/)
@@ -60,8 +71,54 @@ test('explicit theme selection and the original CLI produce identical custom CSS
   const css = read(join(dir, 'selected.css'))
   assert.ok(css === read(join(dir, 'legacy.css')) && css.includes(license))
   assert.ok(!css.includes('woff2;base64') && !css.includes('--m3-sky:'))
-  assert.throws(
-    () => cli('--theme', 'material-you', '--out', 'dist/material-you-all.css'),
-    /preset|reserved/i,
-  )
+})
+
+// Exercise a second design with no builder, font, palette or dependency on Material You.
+test('isolated multi-theme build, stale output detection and preset ownership', (t) => {
+  const dir = mkdtempSync(join(process.cwd(), '.test-collection-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  for (const path of ['scripts', 'builder', 'shared', 'package.json', 'LICENSE']) {
+    cpSync(path, join(dir, path), { recursive: true })
+  }
+  const run = (...args) =>
+    execFileSync(process.execPath, ['scripts/build.mjs', ...args], { cwd: dir, stdio: 'pipe' })
+  const readOutput = (name) => read(join(dir, 'dist', name))
+  function add(id, extra = {}) {
+    const path = join(dir, 'themes', id)
+    mkdirSync(path, { recursive: true })
+    writeFileSync(
+      join(path, 'theme.json'),
+      JSON.stringify({
+        id,
+        name: id,
+        version: '0.1.0',
+        authentik: version,
+        presets: { [id + '.css']: ['admin'], ...extra },
+      }),
+    )
+    writeFileSync(join(path, 'assets.mjs'), "export const readAssets=()=>({assets:{id:'" + id + "'}})")
+    writeFileSync(
+      join(path, 'theme.js'),
+      "export const createTheme=({admin},{id})=>admin ? '/* '+id+' */' : 'off'",
+    )
+  }
+  add('one')
+  add('two')
+  run('--theme', 'two')
+  assert.equal(readOutput('two.css'), '/* two */')
+  assert.ok(!existsSync(join(dir, 'dist', 'one.css')))
+  run()
+  assert.equal(readOutput('one.css'), '/* one */')
+  run('--check')
+  writeFileSync(join(dir, 'dist', 'one.css'), 'edited')
+  assert.throws(() => run('--check'), /Stale/)
+  assert.equal(readOutput('one.css'), 'edited')
+  assert.throws(() => run('--theme', 'two', '--out', 'dist/one.css'), /reserved/)
+  assert.throws(() => run('--theme', 'two', '--out', 'dist/ONE.CSS'), /reserved/)
+  assert.equal(readOutput('one.css'), 'edited')
+  linkSync(join(dir, 'dist', 'one.css'), join(dir, 'copy.css'))
+  assert.throws(() => run('--theme', 'two', '--out', 'copy.css'), /reserved/)
+  add('three', { 'two.css': ['flow'] })
+  assert.throws(() => run(), /duplicate output/)
+  assert.equal(readOutput('one.css'), 'edited')
 })

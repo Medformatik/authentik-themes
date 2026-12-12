@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { statSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { bundleBuilder } from '../builder/bundle.mjs'
@@ -43,7 +43,17 @@ if (list) {
   const theme = readTheme(id ?? 'material-you')
   const path = custom.out ?? 'dist/custom.css'
   const reserved = themes.flatMap((t) => Object.keys(t.presets).concat(t.builder ?? []))
-  if (reserved.some((file) => resolve(path) === resolve('dist', file)))
+  // A preset can also be reached via another spelling or link on the local filesystem.
+  const destination = statSync(path, { throwIfNoEntry: false })
+  if (
+    reserved.some((file) => {
+      const target = resolve('dist', file)
+      if (resolve(path).toLowerCase() === target.toLowerCase()) return true
+      if (!destination) return false
+      const preset = statSync(target, { throwIfNoEntry: false })
+      return preset && preset.dev === destination.dev && preset.ino === destination.ino
+    })
+  )
     throw new Error('That path is reserved for a preset or builder. Choose another --out file.')
   const targets = custom.interfaces?.split(',') ?? theme.presets[theme.id + '.css']
   const options = {
