@@ -9,13 +9,13 @@ A theme lives under `themes/<id>/`. The build discovers each folder from its `th
 | `themes/<id>/` | Theme metadata, generator, assets, design tokens, CSS, screenshots, documentation and visual assertions |
 | [shared/authentik.js](shared/authentik.js) | Interface selection, safe mode and CSS containers across shadow roots |
 | [shared/contrast.js](shared/contrast.js) | Contrast ratios for opaque hex and computed RGB colors |
-| [builder/](builder/) | Offline packaging, downloads and clipboard fallback |
+| [builder/](builder/) | Shared configurator, preview examples, gallery, controls and offline packaging |
 | [scripts/](scripts/) | Discovery, command-line options, preset ownership and output checks |
 | [tests/](tests/) | Release assets, example API responses, shared browser and screenshot helpers |
 | [docs/stock/](docs/stock/) | Original screenshots by authentik release |
 | [dist/](dist/) | Generated files ready for users |
 
-Keep layout, colors, typography, interaction styling, assets and theme-specific preview controls together in the design folder. Move behavior into shared code when another design has a concrete use for it.
+Keep layout, colors, typography, interaction styling and assets together in the design folder. Move behavior into shared code when another design has a concrete use for it.
 
 ## 1. Describe the design
 
@@ -63,9 +63,17 @@ Here `base` contains CSS declarations for the matching document root. Each other
 
 Use [Brand CSS](https://docs.goauthentik.io/customize/branding/) without imports or remote resources. Avoid literal `<`, `>` and `&` in rules because the Brand template escapes them. Preserve authentik's labels, validation messages, focus order, confirmation steps and disabled states.
 
-## 3. Add a builder if useful
+## 3. Include a design in the configurator
 
-Use the [Material You builder](themes/material-you/builder/) as an example. The packager reads `builder/builder.html`, `builder/builder.css` and `builder/builder.js` inside the theme. It fills the CSS, license and script placeholders and replaces `{{authentik}}` with the declared version. JavaScript receives `__ASSETS__` and imports the same generator as the CLI. Use [bindExport](builder/export.js) to disable exports on invalid input and handle clipboard denial. Include required third-party notices and verify downloads offline.
+Set `builder` to a unique HTML filename to opt in. Each filename is a compatibility entry point into the same [app](builder/app.js). Its initial theme comes from the filename unless a shared link provides one. The [packager](builder/bundle.mjs) imports the same generator as the CLI, embeds the design assets and merges the license notices. Keep the generator browser-compatible. Export `defaultSeed` and support the shared export options. Add design-specific swatches, artwork and optional controls to the shared UI as needed.
+
+Provide the captures listed in [the gallery manifest](builder/bundle.mjs) under `themes/<id>/screenshots/`, with matching original images under `docs/stock/<authentik version>/`. The online app loads images as needed. Each offline download embeds the same PNGs. Changes to a design or a capture require rebuilding both offline entry points.
+
+Run `npm run build` and `npm run test:builder`. This checks the generated downloads, sharing, gallery, clipboard fallback, interface combinations and preview layout. To repeat the suite in another installed engine, run `node tests/builder.mjs webkit` or `node tests/builder.mjs firefox` after packaging. Review the configurator screenshots in `.cache/config-*.png` before updating documentation.
+
+### GitHub Pages
+
+[Pages verification](.github/workflows/pages.yml) runs the unit tests, compares generated files and checks the packaged site in Chromium. Pull requests have read access only. Verified pushes and manual runs on `main` publish the artifact from `.cache/pages/` to [GitHub Pages](https://medformatik.github.io/authentik-themes/). The [site script](scripts/site.mjs) recreates that directory and copies only registered downloads and gallery assets. Local custom CSS, test fixtures and dependency caches stay out of the site. Forks can update the share destination in [state.js](builder/state.js) and enable GitHub Actions as their Pages source.
 
 ## 4. Check the result
 

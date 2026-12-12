@@ -10,7 +10,7 @@ A self-contained Brand theme for **authentik 2026.11.0**. Choose one stylesheet 
 | [Admin only](../../dist/material-you-admin.css) | Administration, including the dashboard, directory, forms, wizards and flow diagram |
 | [Original preset](../../dist/material-you.css) | Authentication flows, application library and personal settings. This remains the builder default. |
 
-[Offline theme builder](../../dist/theme-builder.html) · [Screenshots](../../docs/gallery.html) · [User theme research](../../docs/superpowers/specs/2026-12-12-material-you-design.md) · [Admin research](../../docs/superpowers/specs/2026-12-12-admin-design.md) · [User theme plan](../../docs/superpowers/plans/2026-12-12-material-you.md) · [Admin plan](../../docs/superpowers/plans/2026-12-12-admin.md)
+[Online configurator](https://medformatik.github.io/authentik-themes/#theme=material-you) · [Offline configurator](../../dist/theme-builder.html) · [Screenshots](https://medformatik.github.io/authentik-themes/#theme=material-you&page=gallery) · [User theme research](../../docs/superpowers/specs/2026-12-12-material-you-design.md) · [Admin research](../../docs/superpowers/specs/2026-12-12-admin-design.md) · [User theme plan](../../docs/superpowers/plans/2026-12-12-material-you.md) · [Admin plan](../../docs/superpowers/plans/2026-12-12-admin.md)
 
 ![Admin directory rendered with the release frontend](screenshots/admin-users.png)
 
@@ -25,14 +25,14 @@ No server rebuild, JavaScript injection or additional asset host is needed. The 
 
 ## Choose a palette
 
-Open [theme-builder.html](../../dist/theme-builder.html) locally in a modern browser. Choose Violet, Teal, Blue, Clay or enter a six-digit hex color. Under **Apply theme to**, select any combination of **Authentication flows**, **User interface** and **Admin interface**. Select all three to match the complete preset. Switching between sample views only changes the preview. Preview light and dark, then **Download CSS** or **Copy CSS**. The download always includes both schemes plus increased contrast. If clipboard access is unavailable the builder selects the CSS for manual copying.
+Use the [configurator](https://medformatik.github.io/authentik-themes/#theme=material-you) or open the saved [theme-builder.html](../../dist/theme-builder.html) in a modern browser. Choose Violet, Teal, Blue, Clay or enter a six-digit hex color. Under **Apply to**, select any combination of **Authentication flows**, **Apps and personal settings** and **Admin interface**. Select all three to match the complete preset. Switching between sample views only changes the preview. Preview light and dark, then **Download CSS** or **Copy CSS**. The download always includes both schemes plus increased contrast. If clipboard access is unavailable the builder selects the CSS for manual copying.
 
 ![The local theme builder with the default violet palette](screenshots/builder.png)
 
 The starting color defaults to `#6750A4`. Google's [Material Color Utilities](https://github.com/material-foundation/material-color-utilities) generates Tonal Spot colors for the classic Material 3 system. A seed influences many roles and can differ visibly from the resulting button color. The installed CSS follows authentik's mode. Colors are generated per Brand, with no wallpaper access or per-user color service.
 
 * **Embed Roboto** includes a Latin variable font with its license. Other scripts fall back to local fonts. Turn it off for a smaller file or where data fonts are blocked. The fallback stack uses locally installed Roboto or the system font.
-* **Use tonal background** applies to flows only. It draws the curves in CSS. Turn it off to retain authentik's flow artwork and its responsive visibility rules. The builder shows a plain surface in this mode. Its sample icon and text are illustrative.
+* **Tonal background** applies to flows only. It draws the curves in CSS. Turn it off to retain authentik's flow artwork and its responsive visibility rules. The builder shows a plain surface in this mode. Its sample icon and text are illustrative.
 
 ## Administration
 
@@ -42,7 +42,7 @@ The login chart has a light plot area in both modes because its canvas draws fix
 
 ## Before and after
 
-[Browse the gallery](../../docs/gallery.html). These are Playwright captures of the released authentik frontend, with the same example identities and challenges on each side. Times and chart labels can vary between captures.
+[Browse the gallery](https://medformatik.github.io/authentik-themes/#theme=material-you&page=gallery). These are Playwright captures of the released authentik frontend, with the same example identities and challenges on each side. Times and chart labels can vary between captures.
 
 | View | Original | Material You |
 | --- | --- | --- |
@@ -118,4 +118,4 @@ On first use [the harness](../../tests/assets.mjs) fetches only the pinned publi
 
 The original theme and builder code use the [MIT license](../../LICENSE).
 
-The offline tool contains bundled [Material Color Utilities](https://github.com/material-foundation/material-color-utilities) under Apache 2.0. The optional [Roboto variable font](https://fontsource.org/fonts/roboto) is distributed under the SIL Open Font License 1.1. Open **Licenses** in the builder for all notices. The CSS includes the font notice when the font is embedded. Screenshots show the authentik interface and its original branding. The release frontend itself stays in the test cache.
+The offline tool contains bundled [Material Color Utilities](https://github.com/material-foundation/material-color-utilities) under Apache 2.0. The optional [Roboto variable font](https://fontsource.org/fonts/roboto) is distributed under the SIL Open Font License 1.1. Open **Install → Licenses** in the configurator for all notices. The CSS includes the font notice when the font is embedded. Screenshots show the authentik interface and its original branding. The release frontend itself stays in the test cache.

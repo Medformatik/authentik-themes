@@ -21,21 +21,21 @@ Choose **one** preset. Each follows authentik’s light or dark appearance. Open
 3. In a separate private window, check the domain, logo, languages, password recovery, MFA and alternative providers. Verify the app library, settings and admin screens that you enabled. Try a narrow window, keyboard navigation and both appearances.
 4. To roll back, restore your original CSS or clear the field and save. Recheck each selected interface after upgrading authentik. Avoid stacking full themes.
 
-## Customize offline
+## Customize online or offline
 
-On GitHub open [liquid-glass-builder.html](../../dist/liquid-glass-builder.html), choose **Download raw file** and open the saved HTML in a browser. The preview uses example content and the generated stylesheet. It accepts no credentials. It stays local and works offline.
+Open the [shared configurator](https://medformatik.github.io/authentik-themes/#theme=liquid-glass) and select **Offline** to save a standalone copy. Alternatively, on GitHub open [liquid-glass-builder.html](../../dist/liquid-glass-builder.html), choose **Download raw file** and open the saved HTML in a browser. The preview uses example content and the generated stylesheet. It accepts no credentials. It stays local and works offline.
 
 ![Liquid Glass configurator](screenshots/builder.png)
 
-- **Interfaces** starts with flows and personal pages enabled. Select any nonempty combination. A flow embedded inside administration or personal settings belongs to the enclosing interface.
-- **Accent** accepts a six-digit hex value or a color swatch. Link and action colors adjust separately for legibility. Error, warning and success roles keep their own colors.
+- **Apply to** starts with flows and personal pages enabled. Select any nonempty combination. A flow embedded inside administration or personal settings belongs to the enclosing interface.
+- **Accent color** accepts a six-digit hex value or a color swatch. Link and action colors adjust separately for legibility. Error, warning and success roles keep their own colors.
 - **Glass tint** adjusts the surface from a bounded translucent material to solid at 100%. The default is 25%. The weakest setting still uses an 80% fill to keep the foreground readable over arbitrary artwork.
 - **Tide wallpaper** embeds the original day and night artwork in the flow CSS. Switch it off to retain the Brand’s existing flow background. The sample then shows a plain canvas.
 - **Light** and **Dark** change the preview only. Use **Copy CSS** or **Download CSS** to export. The file contains both appearances. A manual selection appears if the browser blocks clipboard access.
 
 ## Before and after
 
-These are captures of the pinned authentik frontend with synthetic accounts and applications. Download the repository and open the [comparison gallery](../../docs/gallery.html) locally to switch themes without losing your current screen.
+These are captures of the pinned authentik frontend with synthetic accounts and applications. Use the [comparison gallery](https://medformatik.github.io/authentik-themes/#theme=liquid-glass&page=gallery) online or in the standalone file to switch themes without losing your current screen.
 
 | Screen | Original | Liquid Glass |
 | --- | --- | --- |
@@ -77,6 +77,7 @@ For browser verification, install the matching Playwright engines if needed. The
 
 ```sh
 npx playwright-core install chromium --only-shell
+npm run test:builder
 npm run test:glass
 # Optional cross-engine interaction and layout checks
 npx playwright-core install webkit firefox
@@ -90,4 +91,4 @@ Chromium compares the flow and personal screenshots against macOS references. Di
 
 ## License
 
-The original theme, artwork and builder use the [MIT license](../../LICENSE). This independent community theme has no affiliation with Apple or authentik. It redistributes no Apple fonts, symbols, branding or wallpapers. Screenshots include authentik's own interface and branding.
+The original theme, artwork and builder use the [MIT license](../../LICENSE). This independent community theme has no affiliation with Apple or authentik. The shared configurator includes the [Material You dependencies and notices](../material-you/README.md#licensing). The Liquid Glass CSS redistributes no Apple fonts, symbols, branding or wallpapers. Screenshots include authentik's own interface and branding.
