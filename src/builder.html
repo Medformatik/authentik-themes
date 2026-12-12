@@ -38,6 +38,14 @@
       </div>
       <p id="error" role="alert" hidden>Use # followed by six hex digits.</p>
       <hr>
+      <fieldset>
+        <legend>Apply theme to</legend>
+        <label class="row"><input type="checkbox" id="flow" checked> Authentication flows</label>
+        <label class="row"><input type="checkbox" id="user" checked> User interface</label>
+        <label class="row"><input type="checkbox" id="admin"> Admin interface</label>
+      </fieldset>
+      <p id="no-surface" role="alert" hidden>Choose at least one interface.</p>
+      <hr>
       <label class="row"><input type="checkbox" id="font" checked> Embed Roboto</label>
       <label class="row"><input type="checkbox" id="backdrop" checked> Use tonal background</label>
       <div class="actions">
@@ -60,8 +68,13 @@
           <button id="dark" aria-pressed="false">Dark</button>
         </div>
       </div>
+      <div class="samples" role="group" aria-label="Preview interface">
+        <button data-show="flow">Sign in</button>
+        <button data-show="user">Library</button>
+        <button data-show="admin">Admin</button>
+      </div>
       <div id="preview" role="img" aria-label="Sample sign-in">
-        <div class="panel" inert>
+        <div id="flow-sample" class="panel" inert>
           <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
             <path d="M20 1 38 11 20 21 2 11Z" fill="var(--m3-primary)"/>
             <path d="M2 14 18.5 23.5V39L2 29Z" fill="var(--m3-secondary)"/>
@@ -73,8 +86,29 @@
           <div>Need an account? <strong>Sign up</strong></div>
           <strong>Forgot username or password?</strong>
         </div>
+        <div id="user-sample" class="workspace" inert hidden>
+          <div class="mini-heading">Application Dashboard</div>
+          <div class="mini-search">Search for an application</div>
+          <div class="mini-grid">
+            <div><i>Ca</i>Calendar</div><div><i>Fi</i>Files</div><div><i>Ma</i>Mail</div>
+          </div>
+        </div>
+        <div id="admin-sample" class="workspace" inert hidden>
+          <div class="mini-heading">Directory <span> / </span> Users</div>
+          <div class="mini-admin">
+            <div class="mini-nav">
+              <strong>Directory</strong><span>Users</span>Groups<br>Roles
+            </div>
+            <div class="mini-table">
+              <div class="mini-actions">Users <span class="primary">Create</span></div>
+              <div class="person"><i>AM</i>Alex Morgan</div>
+              <div class="person"><i>JL</i>Jules Lee</div>
+              <div class="person"><i>RK</i>Robin Kim</div>
+            </div>
+          </div>
+        </div>
       </div>
-      <p>Sample sign-in. Your own logo, content and flow steps stay in place.</p>
+      <p>Illustrative preview. Your logo, navigation and content stay in place. Both color modes are included.</p>
     </section>
   </main>
   <footer>

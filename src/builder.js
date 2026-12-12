@@ -5,6 +5,8 @@ const $ = (id) => document.getElementById(id)
 const presets = document.querySelectorAll('[data-seed]')
 let css = ''
 let dark = false
+let sample = 'flow'
+const samples = document.querySelectorAll('[data-show]')
 
 // Keep the sample in sync with the same assets shipped in the stylesheet.
 const decoration = document.createElement('style')
@@ -21,20 +23,35 @@ document.fonts.add(roboto)
 function refresh() {
   const seed = $('seed').value.trim().toLowerCase()
   const valid = /^#[a-f0-9]{6}$/.test(seed)
+  const surfaces = { flow: $('flow').checked, user: $('user').checked, admin: $('admin').checked }
+  const selected = Object.keys(surfaces).filter((name) => surfaces[name])
+  if (!surfaces[sample]) sample = selected[0] ?? 'flow'
+  $('no-surface').hidden = selected.length !== 0
+  $('backdrop').disabled = !surfaces.flow
+  for (const button of samples) {
+    const name = button.dataset.show
+    button.disabled = !surfaces[name]
+    button.setAttribute('aria-pressed', String(name === sample && surfaces[name]))
+    $(name + '-sample').hidden = name !== sample || !surfaces[name]
+  }
   $('error').hidden = valid
   $('seed').setAttribute('aria-invalid', String(!valid))
-  $('download').disabled = $('copy').disabled = !valid
+  $('download').disabled = $('copy').disabled = !valid || !selected.length
   $('manual').hidden = true
+  $('manual').value = ''
   $('status').textContent = ''
   for (const button of presets)
     button.setAttribute('aria-pressed', String(seed === button.dataset.seed))
-  if (!valid) return
+  css = ''
+  $('size').textContent = ''
+  $('preview').hidden = !valid || !selected.length
+  if ($('preview').hidden) return
   const font = $('font').checked
   const backdrop = $('backdrop').checked
   $('picker').value = seed
-  css = createTheme({ seed, font, backdrop }, assets)
+  css = createTheme({ seed, font, backdrop, ...surfaces }, assets)
   $('size').textContent = (new Blob([css]).size / 1024).toFixed(1) + ' KB'
-  $('preview').classList.toggle('arcs', backdrop)
+  $('preview').classList.toggle('arcs', backdrop && sample === 'flow')
   $('preview').classList.toggle('system', !font)
   $('light').setAttribute('aria-pressed', String(!dark))
   $('dark').setAttribute('aria-pressed', String(dark))
@@ -42,7 +59,10 @@ function refresh() {
   for (const [role, value] of Object.entries(scheme(seed, dark))) {
     $('preview').style.setProperty('--m3-' + role, value)
   }
-  $('preview').setAttribute('aria-label', (dark ? 'Dark' : 'Light') + ' sample sign-in for ' + seed)
+  $('preview').setAttribute(
+    'aria-label',
+    (dark ? 'Dark' : 'Light') + ' sample ' + sample + ' for ' + seed,
+  )
 }
 
 function choose(seed) {
@@ -55,7 +75,16 @@ for (const button of presets) {
   button.addEventListener('click', () => choose(button.dataset.seed))
 }
 $('picker').addEventListener('input', (event) => choose(event.target.value))
-for (const id of ['seed', 'font', 'backdrop']) $(id).addEventListener('input', refresh)
+for (const id of ['seed', 'font', 'backdrop', 'flow', 'user', 'admin'])
+  $(id).addEventListener('input', () => {
+    if (['flow', 'user', 'admin'].includes(id) && $(id).checked) sample = id
+    refresh()
+  })
+for (const button of samples)
+  button.addEventListener('click', () => {
+    sample = button.dataset.show
+    refresh()
+  })
 for (const mode of ['light', 'dark'])
   $(mode).addEventListener('click', () => {
     dark = mode === 'dark'

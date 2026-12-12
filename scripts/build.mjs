@@ -9,10 +9,18 @@ const { values } = parseArgs({
     out: { type: 'string' },
     'system-font': { type: 'boolean' },
     'keep-background': { type: 'boolean' },
+    interfaces: { type: 'string' },
   },
 })
 const { createTheme } = await getGenerator()
+const targets = (values.interfaces ?? 'flow,user').split(',')
+if (targets.some((t) => !['flow', 'user', 'admin'].includes(t))) {
+  throw new Error('Use --interfaces with a comma-separated subset of flow,user,admin')
+}
 const options = {
+  flow: targets.includes('flow'),
+  user: targets.includes('user'),
+  admin: targets.includes('admin'),
   seed: values.seed,
   font: !values['system-font'],
   backdrop: !values['keep-background'],
@@ -26,6 +34,11 @@ writeFileSync(path, css)
 console.log(path, Buffer.byteLength(css), 'bytes')
 
 if (!custom) {
+  writeFileSync('dist/material-you-all.css', createTheme({ admin: true }, assets))
+  writeFileSync(
+    'dist/material-you-admin.css',
+    createTheme({ flow: false, user: false, admin: true }, assets),
+  )
   const bundle = await build({
     entryPoints: ['src/builder.js'],
     bundle: true,

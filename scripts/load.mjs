@@ -20,7 +20,7 @@ export function readAssets() {
     font: readFileSync(roboto + 'files/roboto-latin-wght-normal.woff2').toString('base64'),
     license: read(roboto + 'LICENSE'),
     ...Object.fromEntries(
-      ['base', 'controls', 'flow', 'backdrop', 'user'].map((name) => [
+      ['base', 'controls', 'flow', 'backdrop', 'user', 'admin'].map((name) => [
         name,
         read('src/styles/' + name + '.css'),
       ]),

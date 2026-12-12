@@ -59,6 +59,55 @@ try {
   await field('picker').fill('#2b7189')
   assert.ok(await field('manual').isHidden())
   await checkRole('#2b7189', true)
+  assert.equal(await field('admin').count(), 1)
+  for (let mask = 0; mask < 8; mask++) {
+    const options = { flow: !!(mask & 1), user: !!(mask & 2), admin: !!(mask & 4) }
+    for (const [id, on] of Object.entries(options)) await field(id).setChecked(on)
+    if (!mask) {
+      assert.ok((await field('download').isDisabled()) && (await field('copy').isDisabled()))
+      assert.ok(await field('no-surface').isVisible())
+      continue
+    }
+    assert.ok(
+      (await download()) ===
+        createTheme({ ...options, seed: '#2b7189', font: false, backdrop: false }, assets),
+    )
+    for (const [id, on] of Object.entries(options)) {
+      if (on) await page.locator('[data-show="' + id + '"]').click()
+      assert.equal(await field(id + '-sample').isVisible(), on)
+    }
+    await page.evaluate(
+      ({ css, options }) => {
+        const doc = document.createElement('iframe')
+        document.body.append(doc)
+        const d = doc.contentDocument
+        const local = new doc.contentWindow.CSSStyleSheet()
+        local.replaceSync(css)
+        d.adoptedStyleSheets = [local]
+        for (const [name, tag] of Object.entries({
+          flow: 'ak-flow-executor',
+          user: 'ak-interface-user',
+          admin: 'ak-interface-admin',
+          other: 'div',
+        })) {
+          const host = d.createElement(tag)
+          if (name === 'user' || name === 'admin') host.append(d.createElement('ak-flow-executor'))
+          d.body.replaceChildren(host)
+          const root = host.attachShadow({ mode: 'open' })
+          const button = root.appendChild(d.createElement('button'))
+          root.adoptedStyleSheets = [local]
+          for (const safe of [false, true]) {
+            d.documentElement.classList.toggle('ak-m-safe-mode', safe)
+            const value = doc.contentWindow.getComputedStyle(button).getPropertyValue('--m3-primary')
+            if (Boolean(value) !== Boolean(options[name] && !safe))
+              throw new Error('scope leak ' + name + ' ' + safe)
+          }
+        }
+        doc.remove()
+      },
+      { css: createTheme({ ...options, font: false }, assets), options },
+    )
+  }
   await page.setViewportSize({ width: 320, height: 680 })
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   assert.deepEqual(issues, [])

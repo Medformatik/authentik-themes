@@ -1,0 +1,2 @@
+/* Only active in the admin container, including its shadow roots. */
+body:has(ak-interface-admin) { background: var(--m3-surface); color: var(--m3-on-surface); }

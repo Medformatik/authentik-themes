@@ -46,9 +46,15 @@ export function scheme(seed, dark, high = false) {
   return colors
 }
 
-const scope =
-  ':root:has(ak-flow-executor, ak-interface-user):not(:has(ak-interface-admin), .ak-m-safe-mode)'
-function variables(seed, high) {
+const adminScope = ':root:has(ak-interface-admin):not(.ak-m-safe-mode)'
+function publicScope(flow, user) {
+  if (!flow && !user) return ''
+  const targets = [flow && 'ak-flow-executor', user && 'ak-interface-user'].filter(Boolean)
+  // An executor can be embedded inside an interface. The outer page owns the layout.
+  const exclude = user ? 'ak-interface-admin' : 'ak-interface-admin, ak-interface-user'
+  return ':root:has(' + targets.join(', ') + '):not(:has(' + exclude + '), .ak-m-safe-mode)'
+}
+function variables(scope, seed, high) {
   return [false, true]
     .map((dark) => {
       const declarations = Object.entries(scheme(seed, dark, high))
@@ -59,8 +65,26 @@ function variables(seed, high) {
     .join('\n')
 }
 
-export function createTheme({ seed = defaultSeed, font = true, backdrop = true }, assets) {
-  const normal = variables(seed, false)
+export function createTheme(
+  { seed = defaultSeed, font = true, backdrop = true, flow = true, user = true, admin = false },
+  assets,
+) {
+  const endUser = publicScope(flow, user)
+  if (!endUser && !admin) throw new Error('Choose at least one interface')
+  const scope = !admin ? endUser : !endUser ? adminScope : ':is(' + endUser + ', ' + adminScope + ')'
+  const normal = variables(scope, seed, false)
+  function bridge(selector, name) {
+    return (
+      selector +
+      ' {\n  container: ' +
+      name +
+      ' / inline-size;\n  --m3-type: ' +
+      (font ? 'AKMaterialRoboto, ' : '') +
+      'Roboto, system-ui, sans-serif;\n' +
+      assets.base +
+      '\n}'
+    )
+  }
   return (
     [
       '/* Material You for authentik 2026.11.0 | ' + seed.toLowerCase() + ' */',
@@ -71,19 +95,18 @@ export function createTheme({ seed = defaultSeed, font = true, backdrop = true }
           assets.font +
           ') format("woff2"); }',
       normal,
-      '@media (prefers-contrast: more) {\n' + variables(seed, true) + '\n}',
-      scope +
-        ' {\n  container: ak-material / inline-size;\n  --m3-type: ' +
-        (font ? 'AKMaterialRoboto, ' : '') +
-        'Roboto, system-ui, sans-serif;\n' +
-        assets.base +
-        '\n}',
-      '@container ak-material (min-width: 0px) {',
-      assets.controls,
-      assets.flow,
-      backdrop && assets.backdrop,
-      assets.user,
-      '}',
+      '@media (prefers-contrast: more) {\n' + variables(scope, seed, true) + '\n}',
+      endUser && bridge(endUser, 'ak-material'),
+      endUser && '@container ak-material (min-width: 0px) {',
+      endUser && assets.controls,
+      flow && assets.flow,
+      flow && backdrop && assets.backdrop,
+      user && assets.user,
+      endUser && '}',
+      admin && bridge(adminScope, 'ak-admin'),
+      admin && '@container ak-admin (min-width: 0px) {',
+      admin && assets.admin,
+      admin && '}',
     ]
       .filter(Boolean)
       .join('\n\n') + '\n'

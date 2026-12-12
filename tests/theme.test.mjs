@@ -67,3 +67,20 @@ test('repeatable single file with no remote assets or unsafe document selectors'
   assert.ok(rules.includes('prefers-contrast: more') && rules.includes('[data-theme="dark"]'))
   assert.ok(!createTheme({ font: false }, assets).includes('@font-face'))
 })
+
+test('assemble standalone and combined surfaces without stale or unsafe rules', () => {
+  const options = { flow: false, user: false, admin: false }
+  assert.throws(() => createTheme(options, assets), /interface/)
+  for (let mask = 1; mask < 8; mask++) {
+    const flow = Boolean(mask & 1),
+      user = Boolean(mask & 2),
+      admin = Boolean(mask & 4)
+    const css = createTheme({ flow, user, admin }, assets)
+    assert.equal(css.includes('@container ak-admin'), admin)
+    assert.equal(css.includes('.pf-c-login__main-header'), flow)
+    assert.equal(css.includes('ak-library::part(card)'), user)
+    assert.equal(css.includes('--m3-sky:'), flow)
+    assert.equal(css.match(/@font-face/g).length, 1)
+    assert.ok(!/@import|url\((?!data:font)|[<>&]/i.test(css.replace(/\/\*[^]*?\*\//g, '')))
+  }
+})
