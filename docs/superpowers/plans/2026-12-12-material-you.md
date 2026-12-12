@@ -24,7 +24,7 @@ Keep development serial, one page at a time. Pin the 2026.11.0 frontend. Use CSS
 
 ## Tasks
 
-### 1. Generator and constraints
+### Task 1: Generator and constraints
 
 Files in `src/theme.js`, `scripts/build.mjs`, `tests/theme.test.mjs`, package metadata and `src/styles/`. Build `createTheme({seed, font, backdrop}, assets)` returning CSS. Bundle the same module for Node and the local tool to resolve upstream extensionless imports.
 
@@ -32,7 +32,7 @@ Files in `src/theme.js`, `scripts/build.mjs`, `tests/theme.test.mjs`, package me
 - [ ] Implement paired normal and increased-contrast schemes, local Roboto with OFL notice, optional system font and background, CSS assembly and CLI output. Preserve the default artifact when generating a separate seed.
 - [ ] Run `npm test`, build twice, compare bytes and commit.
 
-### 2. Released frontend harness
+### Task 2: Released frontend harness
 
 Files in `tests/assets.mjs`, `tests/frontend.mjs` and `tests/browser.mjs`. Verify and cache the pinned public web layer. Reproduce the server's HTML data and CSS embedding. Serve sample challenges and user responses only inside the page's isolated request handler.
 
@@ -40,7 +40,7 @@ Files in `tests/assets.mjs`, `tests/frontend.mjs` and `tests/browser.mjs`. Verif
 - [ ] Write failing checks for M3 computed styles inside shadow roots, joined password controls, alternate stages, navigation, layout bounds, focus, admin isolation and user settings.
 - [ ] Run `npm run test:browser` with a single browser and confirm the missing styling fails for the expected reason.
 
-### 3. Scope, controls and authentication
+### Task 3: Scope, controls and authentication
 
 Files in `src/styles/base.css`, `controls.css` and `flow.css`. Define the bridge, feedback and layouts used by the assembly function.
 
@@ -48,14 +48,14 @@ Files in `src/styles/base.css`, `controls.css` and `flow.css`. Define the bridge
 - [ ] Build login panel and backdrop, locale control, fields, buttons, provider and MFA choices, code inputs, warning/error states, recovery, enrollment and consent treatment.
 - [ ] Check real stage renders, keyboard and reveal controls, 320 px reflow, translations, short landscape, high contrast and reduced motion. Correct observed defects and commit.
 
-### 4. Authenticated surfaces
+### Task 4: Authenticated surfaces
 
 Files in `src/styles/user.css` and browser fixtures.
 
 - [ ] Check stock library layout, search, profile and security tabs. Implement header, search, application cards, tabs, drawers, tables, dialogs and settings controls without changing placement decisions.
 - [ ] Verify keyboard use and text at narrow and desktop sizes and compare admin styles. Run the accumulated browser suite and commit.
 
-### 5. Portable configurator and handoff
+### Task 5: Portable configurator and handoff
 
 Files in `src/builder.html`, `src/builder.js`, `scripts/build.mjs`, `dist/`, `README.md`, `docs/screens/` and `tests/`.
 
