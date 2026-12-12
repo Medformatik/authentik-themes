@@ -6,7 +6,7 @@ const origin = 'https://theme.test'
 const version = '2026.11.0'
 const logo = '/static/dist/assets/icons/icon_left_brand.svg'
 const avatar = '/static/dist/assets/icons/icon.svg'
-const identity = {pending_user:'alex@example.org', pending_user_avatar:avatar}
+const identity = {pending_user:'alex@example.org', pending_user_avatar:'/avatar.svg'}
 const stage = {component:'ak-stage-identification', user_fields:['username','email'], primary_action:'Continue',
   password_fields:false, flow_designation:'authentication', sources:[], recovery_url:'/recover/', enroll_url:'/join/'}
 const devices = (...names) => names.map((name,i) => ({device_class:name, device_uid:String(i), challenge:{}, last_used:null}))
@@ -21,6 +21,7 @@ export const flows = {
   enrollment: ['Create your account', {component:'ak-stage-prompt',fields:[field('username','Username',0),field('email','Email address',1),field('password','Password',2)]}],
   mfa: ['Verify your identity', {component:'ak-stage-authenticator-validate', ...identity,
     device_challenges:devices('totp','static','email'), configuration_stages:[]}],
+  setup: ['Set up an authenticator', {component:'ak-stage-authenticator-totp',config_url:'otpauth://totp/Demo?secret=JBSWY3DPEHPK3PXP&issuer=Demo'}],
   code: ['Enter your code', {component:'ak-stage-authenticator-validate', ...identity,
     device_challenges:devices('totp'), configuration_stages:[]}],
   consent: ['Authorize Calendar', {component:'ak-stage-consent', ...identity, permissions:[
@@ -31,7 +32,7 @@ export const flows = {
 flows.error = ['Sign in', {...flows.password[1],response_errors:errors}]
 
 const user = {pk:1,uid:'user-1',username:'alex',name:'Alex Morgan',email:identity.pending_user,
-  avatar, is_active:true, is_superuser:false,groups:[],roles:[],settings:{},attributes:{},type:'internal',system_permissions:[]}
+  avatar:'/avatar.svg', is_active:true, is_superuser:false,groups:[],roles:[],settings:{},attributes:{},type:'internal',system_permissions:[]}
 const apps = ['Calendar','Documents','Projects','Mail','Photos','Reports'].map((name,i)=>({
   pk:'app'+i, name, slug:name.toLowerCase(), launch_url:'/app/'+i, meta_description:name,
   group:i<4?'Workspace':'Collections', policy_engine_mode:'any', meta_icon:'/icons/'+i+'.svg',
@@ -54,7 +55,7 @@ function list(results=[]) {
 function shell(kind, brand, config, dark, lang, layout) {
   const flow = kind === 'flow'
   const path = flow ? 'FlowInterface' : 'UserInterface'
-  const content = flow ? `<ak-drawer id="flow-drawer"><ak-flow-executor slug="sample" data-layout="${layout}" loading><ak-brand-links slot="footer"></ak-brand-links></ak-flow-executor></ak-drawer>`
+  const content = flow ? `<ak-drawer id="flow-drawer"><ak-flow-executor slug="sample" data-layout="${layout}" loading><ak-brand-links name="flow-links" slot="footer"></ak-brand-links></ak-flow-executor></ak-drawer>`
     : '<ak-interface-user></ak-interface-user>'
   const escape = s => s.replace(/[<>&]/g, c => '\\u00' + c.charCodeAt(0).toString(16).toUpperCase())
   const mode = dark ? 'dark' : 'light'
@@ -67,7 +68,7 @@ function shell(kind, brand, config, dark, lang, layout) {
   <script id="ak-brand" type="application/json">${escape(JSON.stringify(brand))}</script>
   <script type="application/json" data-id="authentik-messages">[]</script>
   <link rel="stylesheet" href="/static/dist/styles/${flow?'flow':'interface'}-${version}.css">
-  <style>:root{--ak-global--background-image:url(/static/dist/assets/images/flow_background.jpg)}</style><style data-id="brand-css">${escape(brand.branding_custom_css)}</style>
+  ${flow?'<style>:root{--ak-global--background-image:url(/static/dist/assets/images/flow_background.jpg)}</style>':''}<style data-id="brand-css">${escape(brand.branding_custom_css)}</style>
   <script type="module" src="/static/dist/poly-${version}.js"></script>
   <script type="module" src="/static/dist/${kind}/${path}-${version}.js"></script></head>
   <body><ak-skip-to-content></ak-skip-to-content><ak-message-container></ak-message-container>${content}</body></html>`
@@ -98,6 +99,7 @@ export async function render(browser, screen, options={}) {
       if(!file.startsWith(root+sep))return route.abort()
       try{return await route.fulfill({path:file})}catch{problems.push('asset '+p);return route.abort()}
     }
+    if(p==='/avatar.svg')return route.fulfill({contentType:'image/svg+xml', body:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#d7ddfe"/><path d="M10 22l6-14 6 14m-10-4h8" stroke="#384476" stroke-width="2" fill="none"/></svg>'})
     if(p.startsWith('/icons/'))return route.fulfill({contentType:'image/svg+xml',body:icon(+p[7])})
     if(process.env.DEBUG_THEME)console.log(p)
     let json=list()

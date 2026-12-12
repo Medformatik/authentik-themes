@@ -14,7 +14,7 @@ const selected = process.argv.slice(2).filter(s=>!s.startsWith('--'))
 const cases = [
   ['login', {shot:'login'}], ['password',{dark:true,shot:'password-dark'}],
   ['combined',{width:320,height:580,lang:'de'}], ['error',{width:390,height:740,dark:true,shot:'error-mobile'}],
-  ['code',{contrast:'more'}], ['mfa',{width:360,height:740,shot:'mfa'}],
+  ['setup',{width:320,height:710,dark:true}], ['code',{contrast:'more'}], ['mfa',{width:360,height:740,shot:'mfa'}],
   ['enrollment',{width:360,height:610}], ['recovery',{width:740,height:360}],
   ['consent',{dark:true}], ['deny',{}], ['login',{layout:'sidebar_left',width:1280}],
   ['library',{shot:'library'}], ['library',{dark:true,width:360,height:740}],
@@ -57,6 +57,7 @@ async function verify(page, screen, options) {
       'out of bounds '+await item.evaluate(e=>e.outerHTML.slice(0,100))+' '+JSON.stringify(rect))
   }
   if (flow) {
+    assert.equal(await style(first('body'),'background-color'),'rgba(0, 0, 0, 0)')
     const main=first('.pf-c-login__main')
     assert.equal(await style(main,'border-top-left-radius'), '28px')
     const action = first('.pf-c-button.pf-m-primary')
@@ -69,16 +70,30 @@ async function verify(page, screen, options) {
           return 'rgb('+value.slice(1).match(/../g).map(s=>parseInt(s,16)).join(', ')+')'
         }
         const s=getComputedStyle(el)
-        return [s.backgroundColor===color('primary'),s.color===color('on-primary')]
+        const ctx = document.createElement('canvas').getContext('2d')
+        const normalized = value => {
+          ctx.fillStyle=value
+          ctx.fillRect(0,0,1,1)
+          return 'rgb('+[...ctx.getImageData(0,0,1,1).data].slice(0,3).join(', ')+')'
+        }
+        return [normalized(s.backgroundColor)===color('primary'),s.color===color('on-primary')]
       })
       assert.deepEqual(result,[true,true],'primary role pair')
     }
-    assert.ok(await page.getByText('Powered by authentik').isVisible())
+    assert.ok(await first('ak-brand-links [data-kind=text]').isVisible())
     if(screen==='combined'){
+      const bottom = first('[part=additional-actions] a')
+      await bottom.scrollIntoViewIfNeeded()
+      assert.ok((await bottom.boundingBox()).y < page.viewportSize().height)
+
       assert.ok(await first('.source-button').isVisible())
       assert.ok(await first('a[data-ouia-component-id="passwordless"]').isVisible())
     }
     if(screen==='mfa')assert.equal(await page.locator('.authenticator-button').count(),3)
+    if(screen==='setup'){
+      assert.ok(await first('qr-code').isVisible())
+      assert.equal(await style(first('.qr-buttons .pf-c-button__progress'),'position'),'static')
+    }
     if(screen==='code')assert.equal(await first('[name=code]').getAttribute('autocomplete'),'one-time-code')
     if(screen==='consent')assert.equal(await page.locator('#permissions li').count(),2)
     if(screen==='error')assert.ok(await page.getByText('Please check your password',{exact:false}).isVisible())
@@ -88,6 +103,7 @@ async function verify(page, screen, options) {
     if(screen==='password'){
       const input=first('input[type=password]')
       assert.ok((await input.boundingBox()).height>=50)
+      assert.equal(await style(first('ak-flow-input-password .pf-c-input-group'),'border-top-width'),'1px')
       const eye=first('ak-flow-input-password button')
       await eye.click()
       assert.equal(await first('ak-flow-input-password input').getAttribute('type'),'text')

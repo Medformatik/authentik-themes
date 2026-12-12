@@ -1,0 +1,327 @@
+/* Flow executor. Keep content and sidebar layout choices in the upstream grid. */
+ak-flow-executor::part(main), .pf-c-login .pf-c-login__main {
+  --ak-c-login__main--BoxShadow: none;
+  --pf-c-login__main--BackgroundColor: var(--m3-panel);
+  border-radius: 28px;
+  background-color: var(--m3-panel);
+  color: var(--m3-on-surface);
+  min-inline-size: 0;
+  align-self: center;
+  justify-content: flex-start;
+  padding-block: 2rem;
+  overflow-wrap: anywhere;
+}
+.pf-c-login[data-layout] {
+  --pf-c-login__main-footer-band-item--PaddingTop: 0;
+  --ak-c-login--BackgroundColorOverlay: transparent;
+  --ak-c-login__main--BackgroundColor: var(--m3-panel);
+  --ak-c-login__main--Color: var(--m3-on-surface);
+  --ak-global--BackgroundContrastFilter: none;
+  --m3-gutter: clamp(.75rem, 3vw, 2rem);
+  --ak-c-login__main-ColumnWidth: minmax(0, var(--ak-c-login--MaxWidth));
+  font: var(--m3-body);
+}
+.pf-c-login[data-layout="stacked"] {
+  grid-template-rows: minmax(5rem, 1fr) max-content minmax(5rem, 1fr);
+  grid-template-columns: minmax(var(--m3-gutter), 1fr) minmax(0, var(--ak-c-login--MaxWidth)) minmax(var(--m3-gutter), 1fr);
+  block-size: auto;
+}
+.pf-c-login[data-layout]::after { height: auto; }
+.pf-c-login__main [part="challenge"] { padding-block-end: 0 !important; }
+.pf-c-login [part="locale-select"] {
+  --pf-global--Color--100: var(--m3-on-surface) !important;
+  --ak-c-locale-select--Color: var(--m3-on-surface);
+  --ak-c-locale-select--Opacity: 1;
+  --ak-c-locale-select__after--Opacity: 1;
+  --ak-c-locale-select--BackgroundColor: transparent;
+  --ak-c-locale-select--label--Color: var(--m3-on-surface);
+  --ak-c-flow-executor__locale-select--Color--hover: var(--m3-link);
+  color: var(--m3-on-surface);
+  background: var(--m3-panel);
+  filter: none;
+  border-radius: 9999px;
+  font: var(--m3-label);
+  inset-inline-start: 1rem;
+  inset-block-start: 1rem;
+  max-width: calc(100% - 4.5rem);
+  min-height: 2.75rem;
+  grid-area: auto;
+  padding: .25rem .75rem;
+  gap: .25rem;
+}
+ak-flow-executor::part(locale-select-select) {
+  font: var(--m3-label);
+  max-inline-size: 11rem;
+  min-inline-size: 0;
+}
+.pf-c-login .pf-c-login__main-header.pf-c-brand {
+  padding: 0 var(--ak-c-login--spacer) 1rem;
+}
+.pf-c-login .pf-c-login__main-header.pf-c-brand .branding-logo {
+  max-inline-size: min(65%, 11rem);
+  max-block-size: 3rem;
+  inline-size: auto;
+  block-size: auto;
+  object-fit: contain;
+}
+:host(ak-flow-card) .pf-c-login__main-header {
+  padding: 0 var(--ak-c-login--spacer) 1.5rem;
+  text-align: center;
+  display: block;
+}
+:host(ak-flow-card) .pf-c-login__main-header .pf-c-title {
+  font: var(--m3-headline);
+  display: block;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  max-height: none;
+  text-align: center;
+  text-wrap: balance;
+}
+:host(ak-flow-card) .pf-c-login__main-body {
+  padding-block: 0;
+  min-inline-size: 0;
+}
+:host(ak-flow-card) .pf-c-login__main-footer {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  gap: 1rem;
+  background: transparent;
+}
+.pf-c-login__main-footer-band[name="additional-actions"] {
+  display: grid;
+  padding: 0 var(--ak-c-login--spacer);
+  background: transparent;
+  gap: .625rem;
+  min-inline-size: 0;
+  text-align: center;
+  color: var(--m3-on-surface-variant);
+  font: var(--m3-support);
+}
+.pf-c-login__main-footer-band .pf-c-login__main-footer-band-item {
+  margin: 0;
+  padding: 0;
+  white-space: normal;
+}
+.pf-c-login__main-footer-band-item a[href], :host(ak-stage-password) a[href] {
+  font: var(--m3-label);
+  color: var(--m3-link);
+  display: inline-block;
+  padding-block: .25rem;
+}
+.pf-c-login .pf-c-login__footer {
+  filter: none;
+  padding: 1rem;
+  align-self: end;
+}
+ak-brand-links [part="list"] {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  padding: .625rem 1rem;
+  background: var(--m3-panel);
+  border-radius: 24px;
+  width: fit-content;
+  max-inline-size: 100%;
+}
+ak-brand-links [part="list-item"], ak-brand-links [part="list-item-link"] {
+  display: inline;
+  max-width: 100%;
+  flex: initial;
+  font: 400 .8125rem/1.125rem var(--m3-type);
+  text-shadow: none;
+  color: var(--m3-on-surface-variant);
+  margin: 0;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+ak-brand-links [part="list-item-link"][href] { color: var(--m3-link); font-weight: 500; }
+ak-brand-links [part="list-item"]::after { border: 0; }
+
+.pf-c-form {
+  --pf-c-form--GridGap: 1.25rem;
+  row-gap: 1.25rem;
+}
+.pf-c-form .pf-c-button.pf-m-block, .pf-c-button.source-button, .pf-c-button.authenticator-button {
+  min-block-size: 3rem;
+}
+.pf-c-form .pf-c-button.pf-m-block { display: block; width: 100%; }
+ak-flow-input-password .pf-c-input-group {
+  border-radius: 4px;
+  display: flex;
+  border: 1px solid var(--m3-edge);
+  align-items: center;
+  padding-inline-end: .25rem;
+  background-color: transparent;
+}
+ak-flow-input-password .pf-c-input-group:focus-within {
+  border-color: var(--m3-primary);
+  box-shadow: inset 0 0 0 1px var(--m3-primary);
+}
+ak-flow-input-password .pf-c-input-group:has([aria-invalid="true"], :user-invalid, .pf-m-error) {
+  border-color: var(--m3-error);
+  box-shadow: inset 0 0 0 1px var(--m3-error);
+}
+ak-flow-input-password .pf-c-input-group input.pf-c-form-control {
+  flex: 1 1 0;
+  min-block-size: calc(3.5rem - 2px);
+  border: none;
+  box-shadow: none;
+  padding-inline-end: .25rem;
+  background-image: none;
+}
+ak-flow-input-password .pf-c-input-group .pf-c-button.pf-m-control {
+  margin: 0;
+  padding: 0;
+  height: 3rem;
+  flex: 0 0 3rem;
+  font-size: 1.125rem;
+  border-radius: 100%;
+}
+:host(ak-form-static) .primary-content {
+  font: var(--m3-label);
+  color: var(--m3-on-surface);
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+  min-inline-size: 0;
+  margin: 0;
+}
+:host(ak-form-static) .primary-content .username {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25rem;
+  width: auto;
+}
+:host(ak-form-static) img.pf-c-avatar { width: 1.75rem; height: 1.75rem; }
+.pf-c-form ak-form-static[username]:not([username=""]) {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  border-radius: 1.5rem;
+  background: var(--m3-surface-container-high);
+  padding: .375rem .875rem;
+  margin: -.5rem auto 0;
+  font: var(--m3-label);
+  gap: .5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+fieldset[part="source-list"] {
+  display: flex;
+  gap: .75rem;
+  padding: 0 var(--ak-c-login--spacer);
+  flex-wrap: wrap;
+  min-inline-size: 0;
+  justify-content: center;
+}
+.pf-c-button.source-button:not(.pf-m-primary) {
+  --m3-ink: var(--m3-on-surface);
+  padding-inline: .875rem;
+  display: inline-flex;
+  gap: .5rem;
+  align-items: center;
+  justify-content: center;
+}
+.pf-c-button.source-button img { max-inline-size: 1.5rem; }
+.pf-c-form fieldset.ak-c-fieldset[name="device-challenges"] {
+  --ak-c-fieldset--BorderWidth: 0;
+  --ak-c-fieldset--RowGap: .75rem;
+  row-gap: .625rem;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+fieldset[name="device-challenges"] legend.pf-c-title {
+  font: var(--m3-title);
+  margin: 0 0 .75rem;
+  padding: 0;
+}
+.pf-c-button.authenticator-button {
+  --pf-c-button--BorderRadius: 16px;
+  --m3-fill: var(--m3-surface-container-high);
+  --m3-ink: var(--m3-on-surface);
+  grid-template-columns: 2rem minmax(0,1fr);
+  padding: .875rem 1rem;
+  gap: .875rem;
+}
+.authenticator-button i { color: var(--m3-link); }
+.authenticator-button .content { text-align: start; }
+.authenticator-button .content .pf-c-title { font: var(--m3-title); }
+.authenticator-button .content p { margin: .125rem 0 0; }
+:host(ak-stage-consent) .pf-c-form h3 { font: var(--m3-title); }
+:host(ak-stage-consent) #permissions {
+  color: var(--m3-on-secondary-container);
+  background: var(--m3-secondary-container);
+  padding: .875rem 1rem .875rem 2rem;
+  border-radius: 16px;
+  margin-inline: 0;
+}
+:host(ak-stage-authenticator-totp) qr-code {
+  background: white;
+  padding: .5rem;
+  max-inline-size: 100%;
+}
+@media (max-width: 69.99rem), (max-height: 27.5rem) {
+  .pf-c-login[data-layout] {
+    grid-template-rows: minmax(5rem, 1fr) max-content minmax(5rem, 1fr);
+    grid-template-columns: minmax(var(--m3-gutter), 1fr) minmax(0, var(--ak-c-login--MaxWidth)) minmax(var(--m3-gutter), 1fr);
+    block-size: auto;
+  }
+}
+@media (max-width: 37.49rem), (max-height: 27.5rem) {
+  .pf-c-login .pf-c-login__main { padding-block: 1.5rem; }
+  .pf-c-login [part="locale-select"] { inset-inline-start: .75rem; }
+  .pf-c-form { row-gap: 1rem; }
+  .pf-c-form .pf-c-button.pf-m-block { padding-inline: .75rem; }
+}
+@media (min-width: 70rem) and (min-height: 27.51rem) {
+  .pf-c-login[data-layout^="sidebar"] .pf-c-login__main {
+    height: auto;
+    margin-inline: 1.5rem;
+    max-inline-size: calc(100% - 3rem);
+  }
+  .pf-c-login[data-layout^="sidebar"] [part="locale-select"] { grid-area: header; }
+}
+/* Only float labels attached to single-line flow fields. The label stays in
+   normal flow so a long translation increases the height of its own row. */
+:host(:is(ak-stage-identification, ak-stage-password, ak-stage-prompt, ak-stage-authenticator-validate-code))
+.pf-c-form__label:has(+ input.pf-c-form-control:not([type="checkbox"], [type="radio"]), + .pf-c-form__group .pf-c-input-group) {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: fit-content;
+  max-width: calc(100% - 1.5rem);
+  margin: 0 .75rem -.5rem;
+  padding: 0 .25rem;
+  background: var(--m3-panel);
+  font: 400 .75rem/1rem var(--m3-type);
+}
+:host(:is(ak-stage-identification, ak-stage-password, ak-stage-prompt, ak-stage-authenticator-validate-code))
+.pf-c-form__label .pf-c-form__label-text { font: inherit; }
+:host(ak-stage-identification) input[name="uidField"]::placeholder { color: transparent; }
+:host(ak-stage-authenticator-totp) .qr-buttons .pf-c-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .625rem;
+  padding-inline: 1rem;
+  min-height: 3rem;
+}
+:host(ak-stage-authenticator-totp) .qr-buttons .pf-c-button__progress {
+  position: static;
+  transform: none;
+  margin: 0;
+}
+ak-flow-input-password .pf-c-input-group input[aria-invalid="true"].pf-c-form-control {
+  background-image: none !important;
+  padding-inline-end: .25rem;
+}
+
+@media (forced-colors: none) {
+  ak-flow-input-password .pf-c-input-group input[aria-invalid="true"]:focus-visible { outline: none; }
+  ak-flow-input-password .pf-c-input-group:has([aria-invalid="true"]:focus-visible) {
+    box-shadow: inset 0 0 0 2px var(--m3-error);
+  }
+}

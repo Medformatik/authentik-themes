@@ -1,0 +1,15 @@
+/* Cropped tonal arcs. A single fixed paint layer, with no external image. */
+body:has(ak-flow-executor)::before {
+  --m3-sky: color-mix(in srgb, var(--m3-primary-container) 55%, var(--m3-surface));
+  --m3-far: color-mix(in srgb, var(--m3-primary) 12%, var(--m3-sky));
+  --m3-near: color-mix(in srgb, var(--m3-primary) 24%, var(--m3-sky));
+  background:
+    radial-gradient(ellipse 66% 94% at -10% -12%, var(--m3-near) 0 57%, transparent 57.2%),
+    radial-gradient(ellipse 74% 112% at -12% -14%, var(--m3-far) 0 79%, transparent 79.2%),
+    radial-gradient(ellipse 66% 94% at 110% 112%, var(--m3-near) 0 57%, transparent 57.2%),
+    radial-gradient(ellipse 74% 112% at 112% 114%, var(--m3-far) 0 79%, transparent 79.2%),
+    var(--m3-sky);
+}
+@media (forced-colors: active) {
+  body:has(ak-flow-executor)::before { background: Canvas; }
+}

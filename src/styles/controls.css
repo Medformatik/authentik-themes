@@ -1,0 +1,167 @@
+body:has(ak-flow-executor, ak-interface-user) { background-color: transparent; }
+/* Applied inside AKElement shadow roots only when the enclosing page opts in. */
+body, .pf-c-page, .pf-c-form, .pf-c-card, .pf-c-content, .pf-c-modal-box {
+  font: var(--m3-body);
+  color: var(--m3-on-surface);
+}
+.pf-c-title, .pf-c-card__title, .pf-c-modal-box__title {
+  color: var(--m3-on-surface);
+  font-family: var(--m3-type);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+a:not(.pf-c-button, .card-header-aspect-wrapper, .pf-c-page__header-brand-link) {
+  color: var(--m3-link);
+  text-underline-offset: .2em;
+}
+a:not(.pf-c-button):hover { text-decoration: underline; }
+
+.pf-c-button {
+  --m3-fill: transparent;
+  --m3-ink: var(--m3-link);
+  --m3-line: transparent;
+  --m3-layer: 0%;
+  --pf-c-button--after--BorderWidth: 0;
+  --pf-c-button--BorderRadius: 9999px;
+  --pf-c-button--after--BorderRadius: 9999px;
+  font: var(--m3-label);
+  letter-spacing: .00625rem;
+  transition: background-color var(--m3-ease), box-shadow var(--m3-ease);
+  cursor: pointer;
+}
+.pf-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-tertiary, .pf-m-danger, .source-button, .pf-m-link, .pf-m-plain, .pf-m-control, .authenticator-button) {
+  color: var(--m3-ink);
+  background-color: color-mix(in srgb, var(--m3-ink) var(--m3-layer), var(--m3-fill));
+  border-radius: var(--pf-c-button--BorderRadius);
+  border: 1px solid var(--m3-line);
+  min-block-size: 2.5rem;
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: .5625rem 1.4375rem;
+}
+.pf-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-tertiary, .pf-m-danger, .source-button, .pf-m-link, .pf-m-plain, .pf-m-control, .authenticator-button)::after {
+  border: 0;
+  box-shadow: none;
+}
+.pf-c-button.pf-m-primary {
+  --m3-fill: var(--m3-primary);
+  --m3-ink: var(--m3-on-primary);
+}
+.pf-c-button.pf-m-secondary, .pf-c-button.source-button:not(.pf-m-primary) {
+  --m3-line: var(--m3-edge);
+}
+.pf-c-button.pf-m-tertiary {
+  --m3-fill: var(--m3-secondary-container);
+  --m3-ink: var(--m3-on-secondary-container);
+}
+.pf-c-button.pf-m-danger {
+  --m3-fill: var(--m3-error);
+  --m3-ink: var(--m3-on-error);
+}
+.pf-c-button:is(.pf-m-plain, .pf-m-control, .pf-m-link) {
+  min-inline-size: 2.5rem;
+  padding-inline: .625rem;
+}
+.pf-c-button:is(.pf-m-plain, .pf-m-control) { --m3-ink: var(--m3-on-surface-variant); }
+.pf-c-button:hover { --m3-layer: 8%; }
+.pf-c-button:is(:focus-visible, :active) { --m3-layer: 12%; }
+.pf-c-button:is(:disabled, [aria-disabled="true"], .pf-m-disabled) {
+  --m3-layer: 0%;
+  --m3-fill: color-mix(in srgb, var(--m3-on-surface) 12%, transparent);
+  --m3-ink: color-mix(in srgb, var(--m3-on-surface) 38%, transparent);
+  --m3-line: transparent;
+  cursor: default;
+  box-shadow: none;
+}
+.pf-c-form .pf-c-form__group.pf-m-action { margin-block-start: 0; }
+.pf-c-form .pf-c-form__group, .pf-c-form__group-control, .pf-c-input-group {
+  min-inline-size: 0;
+}
+.pf-c-form__label, .pf-c-form__label-text {
+  font: var(--m3-label);
+  color: var(--m3-on-surface-variant);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.pf-c-form__label { padding-block-end: .375rem; }
+.pf-c-form__label-required { color: var(--m3-error); }
+.pf-c-form__group:focus-within .pf-c-form__label-text { color: var(--m3-link); }
+.pf-c-form-control:not([type="checkbox"], [type="radio"], [hidden]) {
+  --m3-stroke: var(--m3-edge);
+  --m3-extra: 0px;
+  border: 1px solid var(--m3-stroke);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 var(--m3-extra) var(--m3-stroke);
+  font: var(--m3-body);
+  letter-spacing: .03125rem;
+  color: var(--m3-on-surface);
+  caret-color: var(--m3-primary);
+  background-color: transparent;
+  min-block-size: 3.5rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: .75rem 1rem;
+  transition: border-color var(--m3-ease), box-shadow var(--m3-ease);
+}
+select.pf-c-form-control:not([multiple]) { padding-inline-end: 2.5rem; }
+.pf-c-form-control::placeholder {
+  color: var(--m3-on-surface-variant);
+  font: var(--m3-body);
+  opacity: 1;
+  letter-spacing: normal;
+}
+.pf-c-form-control:is(.pf-m-monospace, [name="code"]):not([hidden]) {
+  font-family: ui-monospace, monospace;
+  letter-spacing: .12em;
+}
+.pf-c-form-control:not([hidden]):hover { --m3-stroke: var(--m3-on-surface); }
+.pf-c-form-control:not([hidden]):focus {
+  --m3-stroke: var(--m3-primary);
+  --m3-extra: 1px;
+  outline-offset: 3px;
+}
+.pf-c-form-control:not([hidden]):is(:user-invalid, [aria-invalid="true"], .pf-m-error) {
+  --m3-stroke: var(--m3-error);
+  padding-inline-end: 2.5rem;
+}
+.pf-c-form-control:is([readonly], :disabled):not([hidden]) {
+  background-color: var(--m3-surface-container-high);
+}
+.pf-c-form .pf-c-form__helper-text, .pf-c-helper-text {
+  font: var(--m3-support);
+  color: var(--m3-on-surface-variant);
+  overflow-wrap: anywhere;
+}
+.pf-c-form .pf-c-form__helper-text.pf-m-error, .pf-c-helper-text__item.pf-m-error {
+  color: var(--m3-error);
+}
+input:is([type="checkbox"],[type="radio"]) { accent-color: var(--m3-primary); }
+.pf-c-alert { border-radius: 12px; box-shadow: none; }
+.pf-c-alert.pf-m-danger {
+  background: var(--m3-error-container);
+  border-color: var(--m3-error);
+}
+.pf-c-alert.pf-m-danger :is(.pf-c-alert__title, .pf-c-alert__description, .pf-c-alert__icon) {
+  color: var(--m3-on-error-container);
+}
+:is(a[href], button, select, [tabindex], [role="tab"], input[type="checkbox"], input[type="radio"]):focus-visible {
+  outline: 3px solid var(--m3-link) !important;
+  outline-offset: 3px;
+}
+@media (pointer: coarse) {
+  .pf-c-button[class] { min-block-size: 3rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-c-button, .pf-c-form-control, [part="card"], .pf-c-tabs__link {
+    transition: none !important;
+  }
+}
+@media (forced-colors: active) {
+  .pf-c-button[class], .pf-c-form-control[class] { border: 1px solid ButtonText; }
+  :focus-visible { outline: 3px solid Highlight !important; }
+}
+@media (forced-colors: none) {
+  /* The field or its joined password group already paints a 2px focus edge. */
+  .pf-c-form-control:not([aria-invalid="true"]):focus-visible { outline: none; }
+}
