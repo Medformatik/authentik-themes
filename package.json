@@ -1,5 +1,5 @@
 {
-  "name": "authentik-material-you",
+  "name": "authentik-themes",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -20,5 +20,11 @@
     "esbuild": "0.28.2",
     "playwright-core": "1.65.2",
     "pngjs": "7.0.0"
+  },
+  "license": "MIT",
+  "description": "Self-contained authentik Brand themes and offline CSS builders",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Medformatik/authentik-themes.git"
   }
 }

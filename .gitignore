@@ -5,3 +5,6 @@ node_modules/
 
 dist/custom.css
 dist/*.zip
+
+.env
+.env.*
