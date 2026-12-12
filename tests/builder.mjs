@@ -47,7 +47,11 @@ try {
   assert.ok((await field('download').isDisabled()) && (await field('copy').isDisabled()))
   await field('seed').fill('#c96c31')
   await field('font').uncheck()
+  assert.ok((await download()) === createTheme({ seed: '#c96c31', font: false }, assets))
+  await field('font').check()
   await field('backdrop').uncheck()
+  assert.ok((await download()) === createTheme({ seed: '#c96c31', backdrop: false }, assets))
+  await field('font').uncheck()
   const expected = createTheme({ seed: '#c96c31', font: false, backdrop: false }, assets)
   assert.ok((await download()) === expected)
   await field('copy').click()
@@ -59,7 +63,7 @@ try {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   assert.deepEqual(issues, [])
   console.log(
-    'PASS offline builder, color roles, validation, copy fallback, responsive layout and both CSS downloads',
+    'PASS offline builder, color roles, validation, copy fallback, responsive layout and all export options',
   )
 } finally {
   await browser.close()

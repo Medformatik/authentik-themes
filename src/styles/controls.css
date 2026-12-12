@@ -153,7 +153,7 @@ input:is([type="checkbox"],[type="radio"]) { accent-color: var(--m3-primary); }
   .pf-c-button[class] { min-block-size: 3rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pf-c-button, .pf-c-form-control, [part="card"], .pf-c-tabs__link {
+  .pf-c-button, .pf-c-form-control, [part="card"], [part="row"], .pf-c-tabs__link {
     transition: none !important;
   }
 }

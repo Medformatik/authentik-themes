@@ -248,6 +248,8 @@ fieldset[name="device-challenges"] legend.pf-c-title {
 }
 .authenticator-button i { color: var(--m3-link); }
 .authenticator-button .content { text-align: start; }
+/* Enrollment choices have no leading device icon. */
+.authenticator-button .content:only-child { grid-column: 1 / -1; }
 .authenticator-button .content .pf-c-title { font: var(--m3-title); }
 .authenticator-button .content p { margin: .125rem 0 0; }
 :host(ak-stage-consent) .pf-c-form h3 { font: var(--m3-title); }
@@ -262,6 +264,12 @@ fieldset[name="device-challenges"] legend.pf-c-title {
   background: white;
   padding: .5rem;
   max-inline-size: 100%;
+}
+:host(ak-stage-authenticator-totp) qr-code::part(svg) {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  margin-inline: auto;
 }
 @media (max-width: 69.99rem), (max-height: 27.5rem) {
   .pf-c-login[data-layout] {

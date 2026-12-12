@@ -21,6 +21,7 @@ const cases = [
   ['combined', { width: 320, height: 580, lang: 'de' }],
   ['error', { width: 390, height: 740, dark: true, shot: 'error-mobile' }],
   ['setup', { width: 320, height: 710, dark: true }],
+  ['configure', { width: 320, height: 640 }],
   ['code', { contrast: 'more' }],
   ['mfa', { width: 360, height: 740, shot: 'mfa' }],
   ['enrollment', { width: 360, height: 610 }],
@@ -29,7 +30,7 @@ const cases = [
   ['deny', {}],
   ['login', { layout: 'sidebar_left', width: 1280 }],
   ['library', { shot: 'library' }],
-  ['library', { dark: true, width: 360, height: 740 }],
+  ['library', { dark: true, width: 360, height: 740, motion: 'reduce' }],
   ['settings', { dark: true, shot: 'settings-dark' }],
   ['settings', { width: 320, height: 740, dark: true, shot: 'settings-mobile' }],
   ['login', { motion: 'reduce', width: 320, height: 520 }],
@@ -145,9 +146,29 @@ async function verify(page, screen, options) {
       assert.ok(await first('a[data-ouia-component-id="passwordless"]').isVisible())
     }
     if (screen === 'mfa') assert.equal(await page.locator('.authenticator-button').count(), 3)
+    if (screen === 'configure') {
+      const choices = page.locator('fieldset[name="stages"] .authenticator-button .content')
+      assert.equal(await choices.count(), 2)
+      for (const choice of await choices.all()) {
+        assert.ok((await choice.boundingBox()).width > width * 0.55, 'narrow MFA enrollment text')
+      }
+    }
     if (screen === 'setup') {
       assert.ok(await first('qr-code').isVisible())
+      const box = await first('qr-code').boundingBox()
+      const svg = await first('qr-code svg').boundingBox()
+      assert.ok(svg.width > 140 && Math.abs(svg.width - svg.height) < 1, 'QR must stay square')
+      assert.ok(
+        svg.x >= box.x && svg.x + svg.width <= box.x + box.width + 1,
+        'QR exceeds its container ' + JSON.stringify({ box, svg }),
+      )
       assert.equal(await style(first('.qr-buttons .pf-c-button__progress'), 'position'), 'static')
+      const confirm = first('.pf-c-button.pf-m-primary')
+      await confirm.scrollIntoViewIfNeeded()
+      assert.ok(
+        (await confirm.boundingBox()).y < page.viewportSize().height,
+        'unreachable confirm button',
+      )
     }
     if (screen === 'code')
       assert.equal(await first('[name=code]').getAttribute('autocomplete'), 'one-time-code')
@@ -184,6 +205,8 @@ async function verify(page, screen, options) {
   } else if (screen === 'library') {
     const cards = page.locator(appItem)
     assert.equal(await cards.count(), 6)
+    if (options.motion === 'reduce')
+      assert.equal(await style(cards.first(), 'transition-duration'), '0s')
     assert.equal(await style(cards.first(), 'border-top-left-radius'), listMode ? '16px' : '12px')
     const search = first('input[name=application-search]')
     assert.ok((await search.boundingBox()).height >= 52)
@@ -227,6 +250,27 @@ async function verify(page, screen, options) {
     const tab = page.getByRole('tab', { name: 'Credentials' })
     await tab.click({ timeout: 3000 })
     await page.getByText('MFA Devices', { exact: true }).first().waitFor({ timeout: 3000 })
+    await page.getByRole('tab', { name: 'Consent', exact: true }).click({ timeout: 3000 })
+    const list = page.locator('ak-user-consent-list')
+    await list.getByText('Calendar', { exact: true }).first().waitFor({ timeout: 4000 })
+    await list.locator('tbody input[type=checkbox]').first().check({ timeout: 3000 })
+    await list.locator('ak-forms-delete-bulk button.pf-m-danger').first().click({ timeout: 3000 })
+    const confirm = first('ak-spinner-button.pf-m-danger button:visible')
+    await confirm.waitFor({ timeout: 4000 })
+    const cancel = page.getByRole('button', { name: 'Cancel', exact: true }).first()
+    assert.ok(await cancel.isVisible())
+    assert.equal(await style(confirm, '--m3-fill'), await style(confirm, '--m3-error'))
+    const headings = page.locator('ak-used-by-table th[scope=col]:visible')
+    assert.equal(await headings.count(), 3)
+    for (const cell of await headings.all()) {
+      assert.ok(
+        await cell.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+        'clipped consent heading',
+      )
+    }
+    assert.notEqual(await style(confirm, 'background-color'), await style(cancel, 'background-color'))
+    await cancel.click({ timeout: 3000 })
+    await confirm.waitFor({ state: 'hidden', timeout: 3000 })
   }
 }
 

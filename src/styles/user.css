@@ -206,6 +206,29 @@ ak-library::part(card):hover, .pf-c-card.pf-m-hoverable[part="card"]:hover, .app
   background-color: var(--m3-hover);
 }
 @media (max-width: 48rem) {
+  /* Keep the application and permission labels readable in confirmation dialogs. */
+  .pf-c-modal-box .pf-c-modal-box__body:has(ak-used-by-table) {
+    padding-inline: .75rem;
+  }
+  :host(ak-used-by-table) table.pf-c-table {
+    table-layout: auto;
+  }
+  :host(ak-used-by-table) .pf-c-table :is(th[scope], td.presentational) {
+    padding-inline: .1875rem;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    text-overflow: clip;
+    font-size: .75rem;
+  }
+  :host(ak-used-by-table) .pf-c-table .pf-c-table__toggle {
+    padding-inline: 0;
+    width: 2.5rem;
+  }
+  :host(ak-used-by-table) th.pf-c-table__toggle + th[scope] { min-width: 4.5rem; }
+  :host(ak-used-by-table) .pf-c-table .pf-c-table__toggle button {
+    padding-inline: 0;
+    min-width: 2.5rem;
+  }
   :host(ak-interface-user) .pf-c-page__header-brand .pf-c-brand { max-width: min(100%, 8rem); }
   :host(ak-library-impl) .pf-c-page__header search { flex: 1 1 100%; }
   :host(ak-user-settings) ak-tabs[vertical] {

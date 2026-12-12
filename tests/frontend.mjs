@@ -86,11 +86,25 @@ export const flows = {
       configuration_stages: [],
     },
   ],
+  configure: [
+    'Add a verification method',
+    {
+      component: 'ak-stage-authenticator-validate',
+      ...identity,
+      device_challenges: [],
+      configuration_stages: [
+        { pk: 'one', name: 'Authenticator app', verbose_name: 'Set up time-based codes' },
+        { pk: 'two', name: 'Security key', verbose_name: 'Register your device' },
+      ],
+    },
+  ],
   setup: [
     'Set up an authenticator',
     {
       component: 'ak-stage-authenticator-totp',
-      config_url: 'otpauth://totp/Demo?secret=JBSWY3DPEHPK3PXP&issuer=Demo',
+      config_url:
+        'otpauth://totp/Example%20Workspace:alexander.morgan%40accounts.example.org' +
+        '?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Example%20Workspace&digits=6&period=30',
     },
   ],
   code: [
@@ -287,6 +301,17 @@ export async function render(browser, screen, options = {}) {
       ]
       json = { type: 'native', flow_info: { title, layout, background: '' }, ...values }
     } else if (p.includes('/users/me/')) json = { user, users: [user] }
+    else if (p.endsWith('/core/user_consent/'))
+      json = list([
+        {
+          pk: 12,
+          application: apps[0],
+          expiring: false,
+          expires: null,
+          permissions: 'Email address',
+        },
+      ])
+    else if (p.endsWith('/used_by/')) json = []
     else if (p.endsWith('/user_settings/')) json = []
     else if (p.includes('/applications/')) json = list(apps)
     else if (p.includes('/brands/current/')) json = brand
